@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "schema": [
+    "bjd_code",
+    "apartment_name",
+    "dong",
+    "ho",
+    "exclusive_area_m2",
+    "road_name_code"
+  ],
+  "index_key": "bjd_code|apartment_name|dong|ho",
+  "shards": [
+    
+  ]
+}
+

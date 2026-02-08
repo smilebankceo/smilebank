@@ -1,0 +1,29 @@
+version: 1
+updated_at: '2025-11-01'
+notes: DTI/DSR/LTV 기본값 + 서울/경기 LTV 가격상한 + 규제지역 강제치
+defaults:
+  dti_percent: 40
+  ltv_percent: 40
+dsr:
+  by_channel:
+    bank: 40
+    nonbank: 50
+limits:
+  ltv_price_caps:
+    seoul: []
+    gyeonggi: []
+dti:
+  defaults:
+    percent: 40
+  overrides: []
+ltv:
+  defaults:
+    percent: 40
+  price_caps:
+    seoul: []
+    gyeonggi: []
+  overrides: []
+regulation:
+  regulated_areas: []
+rules:
+  regulated_areas: []

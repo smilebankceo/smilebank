@@ -1,0 +1,37 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Assets",
+  "type": "object",
+  "properties": {
+    "realEstate": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": { "type": "string", "enum": ["apartment", "officetel", "commercial", "land", "villa"] },
+          "address": { "type": "string" },
+          "valuationSource": { "type": "string", "enum": ["kb", "appraisal", "official"] },
+          "valuation": { "type": "number", "minimum": 0 },
+          "acquisitionPrice": { "type": "number", "minimum": 0 },
+          "equityShare": { "type": "number", "minimum": 0, "maximum": 100 },
+          "leaseDeposit": { "type": "number", "minimum": 0 },
+          "leaseMaturity": { "type": "string", "format": "date" },
+          "regulatedArea": { "type": "boolean" }
+        },
+        "required": ["type", "valuation", "equityShare"]
+      }
+    },
+    "financial": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "category": { "type": "string", "enum": ["deposit", "fund", "bond", "alt", "unlisted"] },
+          "amount": { "type": "number", "minimum": 0 },
+          "currency": { "type": "string", "default": "KRW" }
+        },
+        "required": ["category", "amount"]
+      }
+    }
+  }
+}

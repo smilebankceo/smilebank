@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>우대 항목 삭제</title>
+  <link rel="stylesheet" href="/admin/admin.css" />
+  <style>
+    body { padding: 1.5rem; font-family: inherit; max-width: 480px; margin: 0 auto; }
+    .remove-header { margin-bottom: 1rem; }
+    .remove-header h1 { font-size: 1.1rem; margin: 0 0 0.25rem 0; color: #111; }
+    .remove-list { margin: 1rem 0; max-height: 320px; overflow-y: auto; border: 1px solid #dee2e6; border-radius: 8px; padding: 0.75rem; background: #f8f9fa; }
+    .remove-item { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0; font-size: 14px; border-bottom: 1px solid #eee; }
+    .remove-item:last-child { border-bottom: none; }
+    .remove-item input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; flex-shrink: 0; }
+    .remove-item label { cursor: pointer; margin: 0; font-weight: normal; color: #333; flex: 1; }
+    .remove-item .custom-badge { font-size: 11px; color: #666; margin-left: 0.25rem; }
+    .remove-item.disabled { opacity: 0.7; }
+    .remove-item.disabled label { color: #6c757d; cursor: default; }
+    .remove-item.disabled input[type="checkbox"] { cursor: pointer; pointer-events: auto; }
+    .remove-item .disabled-badge { font-size: 11px; color: #999; margin-left: 0.25rem; background: #dee2e6; padding: 2px 6px; border-radius: 4px; }
+    .remove-actions { margin-top: 1rem; display: flex; gap: 0.5rem; }
+    .remove-actions button { padding: 8px 20px; border: none; border-radius: 6px; font-size: 14px; font-weight: 500; cursor: pointer; }
+    .remove-actions .btn-delete { background: #dc2626; color: #fff; }
+    .remove-actions .btn-delete:hover { background: #b91c1c; }
+    .remove-actions .btn-save { background: #2563eb; color: #fff; }
+    .remove-actions .btn-save:hover { background: #1d4ed8; }
+    .remove-empty { color: #6c757d; font-size: 13px; padding: 1rem; }
+  </style>
+</head>
+<body>
+  <div class="remove-header">
+    <h1>우대 항목 삭제</h1>
+    <p style="font-size: 0.9rem; color: #495057; margin: 0;">삭제할 항목을 선택 후 [저장]. 비활성 항목을 체크 후 [저장]하면 다시 불러옵니다.</p>
+  </div>
+  <div class="remove-list" id="removeList"></div>
+  <div class="remove-actions">
+    <button type="button" class="btn-delete" id="btnDelete">삭제</button>
+    <button type="button" class="btn-save" id="btnSave">저장</button>
+  </div>
+
+  <script>
+    (function() {
+      let items = [];
+      try {
+        const raw = sessionStorage.getItem('benefit_remove_items');
+        if (raw) items = JSON.parse(raw);
+      } catch (_) {}
+
+      const listEl = document.getElementById('removeList');
+      if (items.length === 0) {
+        listEl.innerHTML = '<p class="remove-empty">삭제할 우대 항목이 없습니다.</p>';
+      } else {
+        listEl.innerHTML = '';
+        items.forEach(function(item) {
+          const isDisabled = item.disabled === true;
+          const row = document.createElement('div');
+          row.className = 'remove-item' + (isDisabled ? ' disabled' : '');
+          const id = 'cb_' + (item.key || '').replace(/[^a-zA-Z0-9_]/g, '_');
+          const input = document.createElement('input');
+          input.type = 'checkbox';
+          input.id = id;
+          input.name = 'benefitRemove';
+          input.dataset.key = item.key || '';
+          if (isDisabled) {
+            input.dataset.inactive = 'true';
+            input.title = '체크 후 저장하면 다시 불러옵니다';
+            input.disabled = false;
+          }
+          const label = document.createElement('label');
+          label.htmlFor = id;
+          label.textContent = item.title || item.key || '-';
+          if (isDisabled) {
+            const badge = document.createElement('span');
+            badge.className = 'disabled-badge';
+            badge.textContent = '비활성';
+            label.appendChild(badge);
+          } else if ((item.key || '').startsWith('custom_')) {
+            const badge = document.createElement('span');
+            badge.className = 'custom-badge';
+            badge.textContent = '(추가 항목)';
+            label.appendChild(badge);
+          } else {
+            const badge = document.createElement('span');
+            badge.className = 'custom-badge';
+            badge.textContent = '(기본 항목)';
+            label.appendChild(badge);
+          }
+          row.appendChild(input);
+          row.appendChild(label);
+          listEl.appendChild(row);
+        });
+      }
+
+      function applyAndClose() {
+        const checkedInputs = listEl.querySelectorAll('input[name="benefitRemove"]:checked');
+        const toRemove = [];
+        const toRestore = [];
+        checkedInputs.forEach(function(c) {
+          const key = c.dataset.key;
+          if (!key) return;
+          if (c.dataset.inactive === 'true') {
+            toRestore.push(key);
+          } else {
+            toRemove.push(key);
+          }
+        });
+        if (window.opener) {
+          window.opener.postMessage({ type: 'mortgageBenefitConditionsRemove', keysToRemove: toRemove, keysToRestore: toRestore }, '*');
+        }
+        window.close();
+      }
+
+      document.getElementById('btnDelete').addEventListener('click', applyAndClose);
+      document.getElementById('btnSave').addEventListener('click', applyAndClose);
+    })();
+  </script>
+</body>
+</html>

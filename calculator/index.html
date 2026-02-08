@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>대출계산기 - SmileBank</title>
+  <link rel="stylesheet" href="/app/styles.css" />
+  <link rel="stylesheet" href="/calculator/calculator.css" />
+  <script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+</head>
+<body>
+  <!-- 스플래시 스크린 -->
+  <div id="splash-screen" class="splash-screen">
+    <div class="splash-content">
+      <div class="splash-logo-container">
+        <img src="/kb/logo.png" alt="SmileBank" class="splash-logo-img" onload="console.log('로고 이미지 로드 성공');" onerror="console.error('로고 이미지 로드 실패:', this.src);" />
+      </div>
+    </div>
+  </div>
+
+  <header class="top">
+    <div class="logo">SMILEBANK 대출계산기</div>
+    <div class="header-actions">
+      <a href="/app/index.html" class="admin-btn">메인으로</a>
+    </div>
+  </header>
+
+  <main class="calculator-container" id="main-content" style="display: none;">
+    <section class="card">
+      <h2>대출 유형 선택</h2>
+      <div class="form-group">
+        <label for="loanType">대출 유형</label>
+        <select id="loanType" class="loan-type-select">
+          <option value="">선택하세요</option>
+          <option value="mortgage">담보대출</option>
+          <option value="jeonse">전세대출</option>
+          <option value="business">개인 사업자대출</option>
+        </select>
+        <small class="form-hint">※ 담보대출과 전세대출 계산은 유료 서비스입니다.</small>
+      </div>
+    </section>
+
+    <!-- 담보대출 섹션 -->
+    <section id="mortgageSection" class="card hidden">
+      <h2>담보대출 정보</h2>
+
+      <div class="form-section">
+        <h3>1. 아파트 주소 및 KB시세</h3>
+        <div class="row">
+          <button id="mortgageSearchAddress" type="button" class="secondary">주소 검색</button>
+        </div>
+        <div class="grid2">
+          <label>
+            시/도
+            <input id="mortgageSi" readonly class="readonly" />
+          </label>
+          <label>
+            구/군
+            <input id="mortgageGu" readonly class="readonly" />
+          </label>
+          <label>
+            동/법정동
+            <input id="mortgageDong" readonly class="readonly" />
+          </label>
+          <label>
+            도로명
+            <input id="mortgageRoad" readonly class="readonly" />
+          </label>
+          <label>
+            건물번호
+            <input id="mortgageRoadNo" readonly class="readonly" />
+          </label>
+          <label>
+            아파트명
+            <input id="mortgageAptName" placeholder="아파트명" />
+          </label>
+        </div>
+        <div class="grid2">
+          <label>
+            동
+            <input id="mortgageBldgDong" placeholder="동" />
+          </label>
+          <label>
+            호수
+            <input id="mortgageHo" placeholder="호" />
+          </label>
+        </div>
+        <div class="grid2">
+          <label>
+            전용면적(㎡)
+            <input id="mortgageAptArea" placeholder="예: 84.97" />
+          </label>
+          <label>
+            KB시세(만원)
+            <input id="mortgageKbPrice" readonly class="readonly" placeholder="KB시세 조회 후 표시" />
+          </label>
+        </div>
+        <div class="row">
+          <button id="mortgageLookupArea" type="button" class="secondary">전용면적 조회</button>
+          <button id="mortgageFetchKBPrice" type="button" class="primary">KB시세 조회</button>
+        </div>
+        <div id="mortgageKbPriceResult" class="muted"></div>
+      </div>
+
+      <div class="form-section">
+        <h3>2. 고객 정보 (필수)</h3>
+        <div class="grid2">
+          <label>
+            신용점수
+            <input id="mortgageCreditScore" type="number" min="0" step="1" placeholder="예: 680" />
+          </label>
+          <label>
+            연소득 (만원)
+            <input id="mortgageAnnualIncome" type="number" min="0" step="1" placeholder="예: 6000" />
+          </label>
+          <label>
+            직군
+            <select id="mortgageJobType">
+              <option value="employee">직장인</option>
+              <option value="self_employed">개인사업자</option>
+              <option value="other">기타</option>
+            </select>
+          </label>
+          <label>
+            주택 보유 수
+            <select id="mortgageHouseCount">
+              <option value="0">0</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3 이상</option>
+            </select>
+          </label>
+          <label>
+            DSR (%)
+            <input id="mortgageDsr" type="number" min="0" step="0.1" placeholder="예: 35" />
+          </label>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3>3. 담보/대출 정보 (필수)</h3>
+        <div class="grid2">
+          <label>
+            담보가치 (만원)
+            <input id="mortgageCollateralValue" type="number" min="0" step="1" placeholder="예: 70000" />
+          </label>
+          <label>
+            희망 대출금 (만원)
+            <input id="mortgageDesiredLoan" type="number" min="0" step="1" placeholder="예: 35000" />
+          </label>
+          <label>
+            거래 목적
+            <select id="mortgageLoanPurpose">
+              <option value="purchase">매수</option>
+              <option value="refinance">대환</option>
+              <option value="stability">생활안정</option>
+            </select>
+          </label>
+          <label>
+            계산 LTV (%)
+            <input id="mortgageLtvDisplay" readonly class="readonly" placeholder="자동 계산" />
+          </label>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3>4. 우대 가능 여부 (체크)</h3>
+        <p class="form-hint">선택한 항목은 상품별 우대금리 적용 판단에 사용됩니다.</p>
+        <div class="mortgage-benefit-checklist" id="mortgageMvpBenefits">
+          <label>
+            <input type="checkbox" data-benefit-key="salary_transfer" />
+            <span>급여이체 가능</span>
+          </label>
+          <label>
+            <input type="checkbox" data-benefit-key="card_performance" />
+            <span>카드 실적 가능</span>
+          </label>
+          <label>
+            <input type="checkbox" data-benefit-key="auto_transfer" />
+            <span>자동이체 가능</span>
+          </label>
+          <label>
+            <input type="checkbox" data-benefit-key="deposit_savings" />
+            <span>예·적금 가입 가능</span>
+          </label>
+          <label>
+            <input type="checkbox" data-benefit-key="mobile_app" />
+            <span>모바일뱅킹/앱 가입 가능</span>
+          </label>
+        </div>
+        <div id="mortgageBenefitSummary" class="benefit-summary">선택 우대 항목: 0개</div>
+      </div>
+
+      <div class="form-section">
+        <h3>5. 상담자용 결과</h3>
+        <div id="mortgageSearchResults" class="calculation-results hidden">
+          <div class="calculation-results-grid"></div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button id="searchMortgageProducts" type="button" class="primary">주담대 조건 검색</button>
+        <button id="resetMortgageForm" type="button" class="secondary">초기화</button>
+      </div>
+    </section>
+
+    <!-- 개인 사업자대출 섹션 -->
+    <section id="businessSection" class="card hidden">
+      <h2>개인 사업자대출 정보</h2>
+      <div class="info-message">
+        <p>개인 사업자대출 세부 항목은 추후 업데이트 예정입니다.</p>
+      </div>
+    </section>
+
+    <!-- 전세대출 섹션 -->
+    <section id="jeonseSection" class="card hidden">
+      <!-- AI 상담 섹션 (번호 없음, 별도 강조) -->
+      <div class="form-section chat-section ai-consultation-section">
+        <h2 class="ai-consultation-title">🤖 AI 상담</h2>
+        <p class="form-hint">대출 관련 질문을 입력하시면 AI가 답변해드립니다. 사진이나 PDF 파일을 업로드하여 상세한 상담을 받을 수 있습니다.</p>
+        
+        <div class="chat-input-area">
+          <div class="input-row">
+            <button type="button" id="attachButton" class="attach-button" title="사진 및 파일 추가">
+              <span class="attach-icon">+</span>
+            </button>
+            <input type="text" id="chatInput" placeholder="무엇이든 물어보세요" />
+            <button id="sendChat" type="button">전송</button>
+          </div>
+          <div id="attachMenu" class="attach-menu hidden">
+            <label for="fileUpload" class="attach-menu-item">
+              <input type="file" id="fileUpload" accept="image/*,.pdf" multiple style="display: none;" />
+              <span class="attach-menu-icon">📷</span>
+              <span>사진 및 파일 추가</span>
+            </label>
+          </div>
+          <div id="uploadedFiles" class="uploaded-files-list" style="display: none;"></div>
+        </div>
+        <div id="chatMessages" class="chat-messages"></div>
+      </div>
+
+      <!-- 전세대출 정보 섹션 -->
+      <div class="jeonse-info-section">
+        <h2 class="jeonse-info-title">전세대출 정보</h2>
+
+        <!-- 1. 주택보유수 -->
+        <div class="form-section">
+          <h3>1. 주택보유수 (분양권, 입주권 포함)</h3>
+        <div class="grid2">
+          <label>
+            주택보유수 (부부 합산)
+            <select id="householdCount">
+              <option value="0">0</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5 이상</option>
+            </select>
+          </label>
+          <label>
+            주택 취득일
+            <input id="houseAcquisitionDate" type="date" />
+          </label>
+        </div>
+        <small class="form-hint">※ 분양권과 입주권을 포함한 주택보유수를 입력하세요.</small>
+        <div class="grid2">
+          <label>
+            주택보유수 (세대원)
+            <input id="familyMemberCount" type="number" min="0" step="1" placeholder="0" />
+          </label>
+        </div>
+      </div>
+
+        <!-- 2. 전세보증금, 월세 -->
+        <div class="form-section">
+          <h3>2. 전세보증금 및 월세</h3>
+        <div class="grid2">
+          <label>
+            전세보증금 (만원)
+            <input id="jeonseDeposit" type="number" min="0" step="1" placeholder="예: 50000" />
+          </label>
+          <label>
+            월세 (만원)
+            <input id="monthlyRent" type="number" min="0" step="0.1" placeholder="예: 50" />
+          </label>
+        </div>
+        <div class="grid2">
+          <label>
+            선순위 채권최고액 (만원)
+            <input id="priorityDebt" type="number" min="0" step="1" placeholder="예: 0" />
+          </label>
+        </div>
+        <small class="form-hint">※ 선순위 채권최고액이 있는 경우 입력하세요.</small>
+      </div>
+
+        <!-- 3. 아파트 주소 및 KB시세 -->
+        <div class="form-section">
+          <h3>3. 아파트 주소 및 KB시세</h3>
+        <div class="row">
+          <button id="searchAptAddress" type="button" class="secondary">주소 검색</button>
+        </div>
+        <div class="grid2">
+          <label>
+            시/도
+            <input id="aptSi" readonly class="readonly" />
+          </label>
+          <label>
+            구/군
+            <input id="aptGu" readonly class="readonly" />
+          </label>
+          <label>
+            동/법정동
+            <input id="aptDong" readonly class="readonly" />
+          </label>
+          <label>
+            도로명
+            <input id="aptRoad" readonly class="readonly" />
+          </label>
+          <label>
+            건물번호
+            <input id="aptRoadNo" readonly class="readonly" />
+          </label>
+          <label>
+            아파트명
+            <input id="aptName" placeholder="아파트명" />
+          </label>
+        </div>
+        <div class="grid2">
+          <label>
+            동
+            <input id="aptBldgDong" placeholder="동" />
+          </label>
+          <label>
+            호수
+            <input id="aptHo" placeholder="호" />
+          </label>
+        </div>
+        <div class="grid2">
+          <label>
+            전용면적(㎡)
+            <input id="aptArea" placeholder="예: 84.97" />
+          </label>
+          <label>
+            KB시세(만원)
+            <input id="kbPrice" readonly class="readonly" placeholder="KB시세 조회 후 표시" />
+          </label>
+        </div>
+        <div class="row">
+          <button id="lookupAptArea" type="button" class="secondary">전용면적 조회</button>
+          <button id="fetchKBPrice" type="button" class="primary">KB시세 조회</button>
+        </div>
+        <div id="kbPriceResult" class="muted"></div>
+      </div>
+
+        <!-- 4. 소득 및 부채 정보 -->
+        <div class="form-section">
+          <h3>4. 소득 및 부채 정보</h3>
+        <div class="income-debt-grid">
+          <div class="person-info">
+            <h4>본인</h4>
+            <label>
+              연소득 (만원)
+              <input id="selfIncome" type="number" min="0" step="1" placeholder="예: 50000" />
+            </label>
+            <label>
+              부채 (만원)
+              <input id="selfDebt" type="number" min="0" step="1" placeholder="예: 10000" />
+            </label>
+          </div>
+          <div class="person-info">
+            <h4>배우자</h4>
+            <label>
+              연소득 (만원)
+              <input id="spouseIncome" type="number" min="0" step="1" placeholder="예: 40000" />
+            </label>
+            <label>
+              부채 (만원)
+              <input id="spouseDebt" type="number" min="0" step="1" placeholder="예: 5000" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+        <!-- 5. HF 보증한도 우대대상 -->
+        <div class="form-section">
+          <h3>5. HF 보증한도 우대대상</h3>
+        <p class="form-hint">해당되는 항목을 선택하면 HF 배수가 4배에서 4.5배로 증가합니다.</p>
+        <div class="benefit-checklist">
+          <label><input type="checkbox" id="benefitNewlywed" data-label="신혼가구" /> 신혼가구 (혼인 7년이내)</label>
+          <label><input type="checkbox" id="benefitSingleParent" data-label="한부모가구" /> 한부모가구 (손)자녀와 동일세대 구성 및 모자(부자)가족 또는 조손가족 여부</label>
+          <label><input type="checkbox" id="benefitDisabled" data-label="장애인 가구" /> 장애인 가구 (장애인 여부)</label>
+          <label><input type="checkbox" id="benefitPatriot" data-label="국가유공자 가구" /> 국가유공자 가구 (국가유공자 본인 또는 수권자 여부)</label>
+          <label><input type="checkbox" id="benefitWarHero" data-label="의사상자 가구" /> 의사상자 가구 (의상자 본인 또는 의사상자 수권자 여부)</label>
+          <label><input type="checkbox" id="benefitMulticultural" data-label="다문화 가구" /> 다문화 가구 (외국인 배우자의 국적/귀화 여부)</label>
+        </div>
+      </div>
+
+        <!-- 6. 계산 결과 -->
+        <div class="form-section">
+          <h3>6. 대출 한도 계산 (HF, HUG, SGI)</h3>
+          <p class="calc-hint">
+            기본 HF 배수는 4배이며, 5번의 특별 조건을 하나라도 선택하면 자동으로 4.5배가 적용됩니다.
+            HUG/SGI 계산은 현재 내부 기준금리 4.0%를 사용하며, 향후 정책 연동 시 자동 조정됩니다.<br />
+            <br />
+            <strong>전월세 환산공식</strong><br />
+            월차임 × 12개월 ÷ 전월세 환산율 + 보증금 = 환산보증금<br />
+            <span style="font-size:0.9rem;color:#b91c1c;">※ 환산보증금이 7억을 초과하면 HF / HUG 전세대출은 신청이 불가합니다.</span>
+          </p>
+          <div id="calculationResults" class="calculation-results hidden">
+            <div class="calculation-results-grid"></div>
+          </div>
+        </div>
+
+        <!-- 계산 버튼 -->
+        <div class="form-actions">
+          <button id="calculateJeonse" type="button" class="primary">전세대출 한도 계산</button>
+          <button id="resetForm" type="button" class="secondary">초기화</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/calculator/calculator.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,35 @@
+{
+  "banks": {
+    "salary50w": [],
+    "autoTransfer3": [],
+    "savings10w": [],
+    "eContract": [
+      "KB국민",
+      "농협",
+      "신한",
+      "우리",
+      "하나"
+    ],
+    "modelTaxpayer": [
+      "신한"
+    ],
+    "multiChildSmall": [],
+    "multiChildLarge": [],
+    "publicOfficer": [],
+    "farmer": [],
+    "smeEmployee": []
+  },
+  "benefitTitles": {},
+  "hiddenBenefits": [],
+  "eContract": 0.1,
+  "modelTaxpayer": 0.1,
+  "multiChildSmall": 0.1,
+  "multiChildLarge": 0.1,
+  "publicOfficer": 0.1,
+  "farmer": 0.1,
+  "smeEmployee": 0.1,
+  "salary50w": 0.1,
+  "autoTransfer3": 0.1,
+  "savings10w": 0.1,
+  "updated_at": "2026-02-01T12:09:04.162Z"
+}

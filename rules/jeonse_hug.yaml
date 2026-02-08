@@ -1,0 +1,16 @@
+# HUG 전세 파라미터 (v1.0)
+version: 1.0
+updated_at: 2025-10-07
+notes: "보증금의 80%, 상한 및 1주택 제한 포함"
+parameters:
+  ltv: 0.80
+limits:
+  deposit_ceiling_krw: 900000000  # 9억 초과 불가
+  max_amount_krw: 500000000       # 최대 5억
+  one_home_cap_krw: 200000000     # 1주택 2억
+exceptions:
+  dti_applies_banks:
+    - nh
+  dti_cap: 0.40
+formula:
+  text: "jeonse_deposit * ltv"

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="KB시세조회" />
+  <title>KB아파트 시세 간편 조회</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="../kb/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- 스플래시 스크린 -->
+  <div id="splash-screen" class="splash-screen">
+    <div class="splash-content">
+      <div class="splash-logo-container">
+        <img src="../kb/logo.png" alt="KB시세조회" class="splash-logo-img" onerror="this.style.display='none';" />
+      </div>
+      <div class="splash-title">KB아파트 시세 조회</div>
+    </div>
+  </div>
+
+  <main class="container" id="main-content" style="display: none;">
+    <header class="top-bar">
+      <h1>시세 간편조회</h1>
+    </header>
+
+    <section class="card">
+      <div class="query-row">
+        <div class="query-block">
+          <div class="section-title-row">
+            <h2 class="section-title">조회 유형</h2>
+          </div>
+          <div class="check-row">
+            <label class="check-chip">
+              <input type="radio" name="queryType" id="typeSale" checked />
+              <span>담보</span>
+            </label>
+            <label class="check-chip">
+              <input type="radio" name="queryType" id="typeJeonse" />
+              <span>전세</span>
+            </label>
+          </div>
+        </div>
+        <div class="query-block">
+          <div class="section-title-row">
+            <h2 class="section-title">부동산</h2>
+          </div>
+          <div class="check-row">
+            <label class="check-chip">
+              <input type="radio" name="propertyType" id="propertyApt" checked />
+              <span>아파트</span>
+            </label>
+            <label class="check-chip">
+              <input type="radio" name="propertyType" id="propertyMulti" />
+              <span>연립, 다세대</span>
+            </label>
+            <label class="check-chip">
+              <input type="radio" name="propertyType" id="propertyHouse" />
+              <span>단독, 다가구</span>
+            </label>
+            <label class="check-chip">
+              <input type="radio" name="propertyType" id="propertyOfficetel" />
+              <span>오피스텔</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">시군 선택</h2>
+      <div class="select-row">
+        <div class="select-wrap">
+          <select id="siSelect"></select>
+          <span class="select-arrow">▼</span>
+        </div>
+        <div class="select-wrap">
+          <select id="guSelect"></select>
+          <span class="select-arrow">▼</span>
+        </div>
+        <div class="select-wrap">
+          <select id="regionDongSelect"></select>
+          <span class="select-arrow">▼</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">단지 선택</h2>
+      <div class="select-col">
+        <div class="select-wrap">
+          <select id="aptSelect"></select>
+          <span class="select-arrow">▼</span>
+        </div>
+        <div class="select-row">
+          <div class="select-wrap">
+            <select id="buildingDongSelect"></select>
+            <span class="select-arrow">▼</span>
+          </div>
+          <div class="select-wrap">
+            <select id="hoSelect"></select>
+            <span class="select-arrow">▼</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card jeonse-fields" id="jeonseFields">
+      <div class="jeonse-header">
+        <h2 class="section-title">
+          전세 추가 정보 <span class="unit-note">(단위: 만원)</span>
+        </h2>
+        <a class="detail-link" href="./jeonse-detail.html" target="_blank" rel="noopener">상세 입력</a>
+      </div>
+      <div class="jeonse-grid">
+        <label class="jeonse-item">
+          <span class="jeonse-label">소득의 합계</span>
+          <input type="text" id="debtorIncome" class="amount-input" placeholder="예: 5,000" inputmode="decimal" />
+        </label>
+        <label class="jeonse-item">
+          <span class="jeonse-label">부채의 합계</span>
+          <input type="text" id="totalDebt" class="amount-input" placeholder="예: 12,000" inputmode="decimal" />
+        </label>
+        <label class="jeonse-item">
+          <span class="jeonse-label">선순위 근저당권의 합계</span>
+          <input type="text" id="priorMortgage" class="amount-input" placeholder="예: 8,000" inputmode="decimal" />
+        </label>
+        <label class="jeonse-item">
+          <span class="jeonse-label">전세보증금</span>
+          <input type="text" id="jeonseDeposit" class="amount-input" placeholder="예: 50,000" inputmode="decimal" />
+        </label>
+        <label class="jeonse-item">
+          <span class="jeonse-label">월세</span>
+          <input type="text" id="monthlyRent" class="amount-input" placeholder="예: 150" inputmode="decimal" />
+        </label>
+      </div>
+    </section>
+
+    <section class="card action-card">
+      <button id="resetBtn" class="btn ghost">초기화</button>
+      <button id="fetchKB" class="btn primary">조회하기</button>
+    </section>
+
+    <section class="card result-card">
+      <div id="kbResult" class="result-area"></div>
+    </section>
+
+    <div class="info-text">
+      <p>※ 시범 서비스입니다. 정확한 시세는 공식 KB 데이터를 확인하세요.</p>
+    </div>
+  </main>
+
+  <script src="./main.js"></script>
+</body>
+</html>
+
+

@@ -1,0 +1,27 @@
+# HF 전세 파라미터 (v1.0)
+version: 1.0
+updated_at: 2025-10-07
+notes: "승낙/우대 인정소득 계수 포함"
+limitations:
+  capital_area_deposit_max: 700000000
+  non_capital_area_deposit_max: 500000000
+  borrower_max:
+    no_home:
+      general: 222000000
+      with_pledge: 400000000
+    one_home: 200000000
+income_ack:
+  general:
+    low: 30000000
+    mid_multiplier: 3.0
+    high_multiplier: 3.5
+  pledge:
+    low: 45000000
+    mid_multiplier: 3.5
+    high_multiplier: 4.0
+  preferred:
+    low: 45000000
+    mid_multiplier: 4.0
+    high_multiplier: 4.5
+formula:
+  text: "(acknowledged_income * multiplier - other_debt * 0.22) / 0.9"

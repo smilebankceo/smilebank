@@ -1,0 +1,31 @@
+{
+  "name": "smilebank",
+  "version": "1.0.0",
+  "description": "본 리포지터리는 국내 자산가 대상 자산관리 앱의 MVP 문서/룰/스키마를 포함합니다. 코딩 없이 제품 기획, 계산 규칙, 와이어프레임, 알림, 리포트, 보안/운영 기준을 제공합니다.",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs",
+    "test": "tests"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node server/index.js",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "deploy:check": "node -e \"console.log('Node version:', process.version); console.log('NODE_ENV:', process.env.NODE_ENV || 'not set')\"",
+    "deploy:vercel": "vercel --prod",
+    "deploy:vercel:preview": "vercel",
+    "deploy": "vercel --prod",
+    "deploy:kb": "vercel --prod"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^5.1.0",
+    "js-yaml": "^4.1.0",
+    "multer": "^1.4.5-lts.1"
+  },
+  "devDependencies": {
+    "vercel": "^39.0.0"
+  }
+}

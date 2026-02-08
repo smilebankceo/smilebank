@@ -1,0 +1,45 @@
+version: '1.0'
+updated_at: '2025-10-20'
+ltv:
+  regulated:
+    purchase:
+      one_home: 40
+      two_plus: 0
+    living: 0.4
+  non_regulated:
+    purchase:
+      one_home: 0.7
+      two_plus: 0.6
+    living: 0.6
+caps:
+  dti: 0.4
+  dsr: 0.4
+exceptions:
+  small_complex: appraisal_value * 0.8 - jeonse_deposit
+notes: 실제 운용 시 지역/주택수/용도별 세부 룰은 관리자 콘솔에서 업데이트
+dsr_by_bank:
+  kb: 0.4
+  sh: 0.4
+  woori: 0.4
+  hana: 0.4
+  nh: 0.4
+regional_dti_ltv:
+  seoul:
+    dti: 0.4
+    ltv: 0.4
+  gyeonggi: {}
+  incheon: {}
+  busan: {}
+  daegu: {}
+  daejeon: {}
+  gwangju: {}
+  ulsan: {}
+  sejong: {}
+  gangwon: {}
+  chungbuk: {}
+  chungnam: {}
+  jeonbuk: {}
+  jeonnam: {}
+  gyeongbuk: {}
+  gyeongnam: {}
+  jeju: {}

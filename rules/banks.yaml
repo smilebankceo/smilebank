@@ -1,0 +1,64 @@
+version: '1.0'
+updated_at: '2025-02-01'
+notes: 5대 시중은행, 기관별 DTI 적용·내부 상한/가산/감점·조기상환 규칙 템플릿
+banks:
+  - code: kb
+    name: KB국민은행
+    category: bank
+    dti_applies: true
+    dti_cap: 0.4
+    dsr_cap: 0.4
+    ltv_cap: 0.5
+    active: true
+    product_rules:
+      mortgage: { spread_bps: 80, supports: true }
+      jeonse_hug: { supports: true }
+      refinance: { supports: true }
+  - code: sh
+    name: 신한은행
+    category: bank
+    dti_applies: true
+    dti_cap: 0.4
+    dsr_cap: 0.4
+    ltv_cap: 0.5
+    active: true
+    product_rules:
+      mortgage: { spread_bps: 80, supports: true }
+      jeonse_hug: { supports: true }
+      refinance: { supports: true }
+  - code: woori
+    name: 우리은행
+    category: bank
+    dti_applies: true
+    dti_cap: 0.4
+    dsr_cap: 0.4
+    ltv_cap: 0.5
+    active: true
+    product_rules:
+      mortgage: { spread_bps: 80, supports: true }
+      jeonse_hug: { supports: true }
+      refinance: { supports: true }
+  - code: hana
+    name: 하나은행
+    category: bank
+    dti_applies: true
+    dti_cap: 0.4
+    dsr_cap: 0.4
+    ltv_cap: 0.5
+    active: true
+    product_rules:
+      mortgage: { spread_bps: 80, supports: true }
+      jeonse_hug: { supports: true }
+      refinance: { supports: true }
+  - code: nh
+    name: NH농협은행
+    category: bank
+    dti_applies: true
+    dti_cap: 0.4
+    dsr_cap: 0.4
+    ltv_cap: 0.5
+    active: true
+    product_rules:
+      mortgage: { spread_bps: 80, supports: true }
+      jeonse_hug: { supports: true }
+      refinance: { supports: true }

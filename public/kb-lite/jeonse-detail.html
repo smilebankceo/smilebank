@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>전세 상세 입력</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="top-bar">
+      <h1>전세 상세 입력</h1>
+    </header>
+
+    <section class="card">
+      <h2 class="section-title">채무자</h2>
+      <div class="jeonse-grid">
+        <label class="jeonse-item">
+          <span class="jeonse-label">소득의 합계</span>
+          <input type="number" placeholder="예: 5000" inputmode="decimal" />
+        </label>
+        <label class="jeonse-item">
+          <span class="jeonse-label">부채의 합계</span>
+          <input type="number" placeholder="예: 12000" inputmode="decimal" />
+        </label>
+        <label class="jeonse-item">
+          <span class="jeonse-label">입사 기간</span>
+          <select>
+            <option value="">선택</option>
+            <option value="under-1y">1년 미만</option>
+            <option value="over-1y">1년 이상</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">배우자</h2>
+      <div class="jeonse-grid">
+        <label class="jeonse-item">
+          <span class="jeonse-label">소득의 합계</span>
+          <input type="number" placeholder="예: 3000" inputmode="decimal" />
+        </label>
+        <label class="jeonse-item">
+          <span class="jeonse-label">부채의 합계</span>
+          <input type="number" placeholder="예: 5000" inputmode="decimal" />
+        </label>
+        <label class="jeonse-item">
+          <span class="jeonse-label">입사 기간</span>
+          <select>
+            <option value="">선택</option>
+            <option value="under-1y">1년 미만</option>
+            <option value="over-1y">1년 이상</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <section class="card action-card">
+      <button class="btn ghost" type="button" onclick="window.close()">닫기</button>
+      <button class="btn primary" type="button">저장</button>
+    </section>
+  </main>
+</body>
+</html>

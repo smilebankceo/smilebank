@@ -1,0 +1,71 @@
+[
+  {
+    "id": "TC01-mortgage-reg-onehome",
+    "profile": {"jobType": "employee", "income": 120000000, "housingCount": 1, "residency": "seoul"},
+    "assets": {"realEstate": [{"type": "apartment", "valuation": 900000000, "regulatedArea": true}]},
+    "liabilities": [{"purpose": "purchase", "principal": 200000000, "interestRate": 0.04, "rateType": "fixed", "startDate": "2024-01-01", "maturityDate": "2034-01-01", "dsrIncluded": true}],
+    "expected": {
+      "ltv_cap": 0.50,
+      "max_by_ltv": 450000000,
+      "dsr_cap": 0.40,
+      "kpi": {"dsr_pct_range": "<=40%"}
+    }
+  },
+  {
+    "id": "TC02-mortgage-nonreg-onehome",
+    "profile": {"jobType": "employee", "income": 90000000, "housingCount": 1, "residency": "suwon"},
+    "assets": {"realEstate": [{"type": "apartment", "valuation": 700000000, "regulatedArea": false}]},
+    "liabilities": [],
+    "expected": {"ltv_cap": 0.70, "max_by_ltv": 490000000}
+  },
+  {
+    "id": "TC03-small-complex-exception",
+    "profile": {"jobType": "employee", "income": 80000000, "housingCount": 1},
+    "assets": {"realEstate": [{"type": "villa", "valuation": 300000000, "regulatedArea": false}]},
+    "liabilities": [{"purpose": "jeonse", "principal": 100000000, "interestRate": 0.03, "rateType": "variable", "startDate": "2023-01-01", "maturityDate": "2025-01-01", "dsrIncluded": true}],
+    "expected": {"exception_applied": true}
+  },
+  {
+    "id": "TC04-jeonse-hf-general",
+    "profile": {"jobType": "employee", "income": 45000000, "housingCount": 0},
+    "jeonse": {"provider": "hf", "deposit": 300000000, "mode": "general", "otherDebt": 20000000},
+    "expected": {"ack_income_low": 30000000, "cap_nohome_general": 222000000}
+  },
+  {
+    "id": "TC05-jeonse-hf-pledge",
+    "profile": {"jobType": "employee", "income": 60000000, "housingCount": 0},
+    "jeonse": {"provider": "hf", "deposit": 400000000, "mode": "pledge", "otherDebt": 10000000},
+    "expected": {"ack_multiplier": 4.0, "cap_nohome_with_pledge": 400000000}
+  },
+  {
+    "id": "TC06-jeonse-hug-nodti",
+    "profile": {"jobType": "business", "income": 0, "housingCount": 0},
+    "jeonse": {"provider": "hug", "deposit": 500000000},
+    "expected": {"amount": 400000000, "one_home_cap": 200000000}
+  },
+  {
+    "id": "TC07-jeonse-hug-nh-dti",
+    "profile": {"jobType": "employee", "income": 70000000, "housingCount": 1},
+    "jeonse": {"provider": "hug", "deposit": 400000000, "bank": "nh", "otherDebt": 20000000},
+    "expected": {"dti_applies": true, "amount": 320000000}
+  },
+  {
+    "id": "TC08-jeonse-sgi-onehome-2eok",
+    "profile": {"jobType": "employee", "income": 60000000, "housingCount": 1},
+    "jeonse": {"provider": "sgi", "deposit": 400000000, "otherDebt": 10000000},
+    "expected": {"cap_one_home": 200000000}
+  },
+  {
+    "id": "TC09-insurance-gap",
+    "profile": {"jobType": "employee", "income": 120000000},
+    "insurance": {"life": 300000000, "cancer": 20000000, "brain": 10000000, "heart": 10000000, "indemnity": true},
+    "expected": {"coverage_index_below": 0.8, "gap": ["brain", "heart"]}
+  },
+  {
+    "id": "TC10-alerts-dsr-ltv",
+    "profile": {"jobType": "employee", "income": 60000000},
+    "assets": {"realEstate": [{"type": "apartment", "valuation": 600000000, "regulatedArea": false}]},
+    "liabilities": [{"purpose": "purchase", "principal": 420000000, "interestRate": 0.05, "rateType": "fixed", "startDate": "2024-06-01", "maturityDate": "2034-06-01", "dsrIncluded": true}],
+    "expected": {"ltv_alert": true, "dsr_alert": true}
+  }
+]

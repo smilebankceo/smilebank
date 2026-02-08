@@ -1,0 +1,94 @@
+const fs = require('fs');
+
+function parseCsv(text){
+  const lines = text.split(/\r?\n/);
+  if (!lines.length) return { headers: [], rows: [] };
+  const headers = lines[0].split(',').map(s=>s.trim());
+  const rows = lines.slice(1).filter(Boolean).map(l=>{
+    const cols = l.split(',');
+    const o = {}; headers.forEach((h,i)=> o[h] = (cols[i]||'').trim());
+    return o;
+  });
+  return { headers, rows };
+}
+
+function toCsv(headers, rows){
+  const lines = [headers.join(',')];
+  for (const r of rows){
+    lines.push(headers.map(h => (r[h] ?? '').toString()).join(','));
+  }
+  return lines.join('\n');
+}
+
+function main(){
+  const filePath = process.argv[2];
+  if (!filePath) {
+    console.error('Usage: node tools/fill_test_csv.js <csv_path>');
+    process.exit(1);
+  }
+  
+  const raw = fs.readFileSync(filePath, 'utf8');
+  const { headers, rows } = parseCsv(raw);
+  
+  const colA = 'A';
+  const colB = 'B';
+  
+  if (!headers.includes(colA) || !headers.includes(colB)){
+    console.error('CSV must include headers: A, B');
+    process.exit(2);
+  }
+
+  // ============================================
+  // ??????B -> A 규칙 ??의 (??기????정??면 ??니??
+  // ============================================
+  // ??식: { dong값들: [B??-> A??매핑] }
+  // ??시: { '201': { '84.99': '84.99', '91.93': '91.93' } }
+  // 주의: ??규칙??로 교체 (??적 ??님)
+  
+  const complexRules = {
+    // ?쇳쁽e-?명븳?몄긽
+    '1': {
+      '84.98': '84.98',
+      '84.49': '84.98',
+      '97.94': '97.94',
+      '112.2': '112.2',
+      '129.18': '129.18',
+      '129.87': '129.18'
+    }
+  };
+// ============================================
+  
+  // A 컬럼 채우??(A2부?? ?? ????이????????
+  // ??규칙??로 교체: A??에 값이 ??어??B값을 규칙????라 변??해????????기
+  let changed = 0;
+  for (const r of rows){
+    const valB = (r[colB]||'').trim();
+    if (valB){
+      const dong = (r['dong']||'').toString().trim();
+      const dongRules = complexRules[dong];
+      
+      if (dongRules && dongRules[valB]) {
+        const targetValue = dongRules[valB];
+        const oldValA = (r[colA]||'').trim();
+        r[colA] = targetValue;
+        // 값이 변경되??거????로 ??력??경우 카운??        if (oldValA !== targetValue) {
+          changed++;
+        }
+      }
+    }
+  }
+  
+  if (changed > 0){
+    fs.writeFileSync(filePath + '.backup', raw, 'utf8');
+    fs.writeFileSync(filePath, toCsv(headers, rows), 'utf8');
+  }
+  console.log(`CHANGED=${changed}`);
+}
+
+if (require.main === module){
+  main();
+}
+
+
+
+

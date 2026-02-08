@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>계산 결과 표시 테스트</title>
+  <link rel="stylesheet" href="calculator.css">
+  <style>
+    body {
+      padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .test-container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .test-button {
+      padding: 12px 24px;
+      background: #0b5fff;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 20px;
+    }
+    .test-button:hover {
+      background: #0052cc;
+    }
+  </style>
+</head>
+<body>
+  <div class="test-container">
+    <h1>계산 결과 표시 테스트</h1>
+    <button class="test-button" onclick="testDisplay()">테스트 실행</button>
+    
+    <div id="calculationResults" class="calculation-results hidden">
+      <div class="calculation-results-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    // formatLoanAmountKRW 함수 (calculator.js에서 복사)
+    function formatLoanAmountKRW(amount) {
+      if (!Number.isFinite(amount) || amount <= 0) return '0원';
+      if (amount >= 100000000) {
+        const eok = amount / 100000000;
+        const rounded = Math.round(eok * 10) / 10;
+        return `${String(rounded).replace(/\.0$/, '')}억`;
+      }
+      if (amount >= 10000) {
+        return `${Math.round(amount / 10000).toLocaleString()}만원`;
+      }
+      return `${Math.round(amount).toLocaleString()}원`;
+    }
+
+    // buildJeonseFormula 함수
+    function buildJeonseFormula(text) {
+      return text.replace(/\s+/g, ' ').trim();
+    }
+
+    // 테스트 데이터
+    function testDisplay() {
+      const cards = [
+        {
+          key: 'HF',
+          name: 'HF · 주택금융공사 보증서',
+          amount: 200000000, // 2억원
+          cap: 440000000, // 4.4억원
+          formula: '((소득 × 4배) - (부채 × 27%)) ÷ 90%',
+          notes: ['1주택자 최대대출한도 2억 적용', '보증금/KB시세 80% 제한 적용']
+        },
+        {
+          key: 'HUG',
+          name: 'HUG · 주택도시보증공사',
+          amount: 200000000, // 2억원
+          cap: 400000000, // 4억원
+          formula: '((소득 × 40%) - (부채 × 5.5%)) ÷ 금리(4%)',
+          notes: ['1주택자 최대대출한도 2억 적용']
+        },
+        {
+          key: 'SGI',
+          name: 'SGI · 서울보증보험',
+          amount: 200000000, // 2억원
+          cap: 500000000, // 5억원
+          formula: '((소득 × 40%) - (부채 × 5.5%)) ÷ 금리(4%)',
+          notes: ['1주택자 최대대출한도 2억 적용', '보증금/KB시세 80% 제한 적용']
+        }
+      ];
+
+      const activeBenefits = ['신혼가구'];
+
+      displayJeonseResults(cards, activeBenefits);
+    }
+
+    // displayJeonseResults 함수 (calculator.js에서 복사)
+    function displayJeonseResults(cards, activeBenefits) {
+      const resultBox = document.getElementById('calculationResults');
+      if (!resultBox) return;
+
+      const gridContainer = resultBox.querySelector('.calculation-results-grid');
+      if (!gridContainer) {
+        const listHtml = cards.map(card => {
+          const noteText = card.notes.filter(Boolean).join(' · ');
+          return `
+            <div class="result-item">
+              <div class="label">${card.name}</div>
+              <div class="value">${formatLoanAmountKRW(card.amount)}</div>
+              <p class="rule-formula">${card.formula}</p>
+              <p class="rule-note">최대 ${formatLoanAmountKRW(card.cap)}</p>
+              ${noteText ? `<p class="rule-note">${noteText}</p>` : ''}
+            </div>
+          `;
+        }).join('');
+
+        const benefitSummary = activeBenefits.length
+          ? `<div class="benefit-summary">선택된 특별 대상: ${activeBenefits.join(', ')} · HF 배수 4.5배 적용</div>`
+          : '';
+
+        resultBox.innerHTML = `
+          <div class="calculation-results-grid">${listHtml}</div>
+          ${benefitSummary}
+        `;
+      } else {
+        const listHtml = cards.map(card => {
+          const noteText = card.notes.filter(Boolean).join(' · ');
+          return `
+            <div class="result-item">
+              <div class="label">${card.name}</div>
+              <div class="value">${formatLoanAmountKRW(card.amount)}</div>
+              <p class="rule-formula">${card.formula}</p>
+              <p class="rule-note">최대 ${formatLoanAmountKRW(card.cap)}</p>
+              ${noteText ? `<p class="rule-note">${noteText}</p>` : ''}
+            </div>
+          `;
+        }).join('');
+
+        gridContainer.innerHTML = listHtml;
+
+        const benefitSummary = activeBenefits.length
+          ? `<div class="benefit-summary">선택된 특별 대상: ${activeBenefits.join(', ')} · HF 배수 4.5배 적용</div>`
+          : '';
+
+        if (!resultBox.querySelector('.benefit-summary')) {
+          resultBox.insertAdjacentHTML('beforeend', benefitSummary);
+        } else {
+          resultBox.querySelector('.benefit-summary').outerHTML = benefitSummary;
+        }
+      }
+
+      resultBox.classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

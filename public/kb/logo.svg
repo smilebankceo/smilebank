@@ -1,0 +1,47 @@
+<svg width="400" height="120" viewBox="0 0 400 120" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- 주황색 그라데이션 (진한 주황 → 밝은 노란 주황) -->
+    <linearGradient id="orangeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#FF6B35;stop-opacity:1" />
+      <stop offset="25%" style="stop-color:#FF7A3D;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#FF8C42;stop-opacity:1" />
+      <stop offset="75%" style="stop-color:#FF9E4A;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#FFB04D;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- 그래픽 심볼 (웃는 입 모양 - 여러 조각으로 구성) -->
+  <g id="symbol">
+    <!-- 왼쪽 조각 (진한 주황) -->
+    <path d="M 10 60 L 10 50 Q 15 40, 25 45 Q 30 50, 25 60 Z" fill="#FF6B35"/>
+    
+    <!-- 중간 조각들 -->
+    <path d="M 25 60 L 25 50 Q 30 40, 40 45 Q 45 50, 40 60 Z" fill="#FF7A3D"/>
+    <path d="M 40 60 L 40 50 Q 45 40, 55 45 Q 60 50, 55 60 Z" fill="#FF8C42"/>
+    <path d="M 55 60 L 55 50 Q 60 40, 70 45 Q 75 50, 70 60 Z" fill="#FF9E4A"/>
+    
+    <!-- 오른쪽 조각 (밝은 노란 주황) -->
+    <path d="M 70 60 L 70 50 Q 75 40, 85 45 Q 90 50, 85 60 Z" fill="#FFB04D"/>
+    
+    <!-- 상단 곡선 연결 -->
+    <path d="M 15 45 Q 30 30, 50 35 Q 70 40, 80 45" 
+          stroke="url(#orangeGradient)" 
+          stroke-width="3" 
+          fill="none" 
+          stroke-linecap="round"/>
+    
+    <!-- 하단 곡선 연결 -->
+    <path d="M 15 60 Q 30 70, 50 65 Q 70 70, 80 60" 
+          stroke="url(#orangeGradient)" 
+          stroke-width="3" 
+          fill="none" 
+          stroke-linecap="round"/>
+  </g>
+  
+  <!-- 텍스트 "smilebank" -->
+  <text x="110" y="65" font-family="Arial, Helvetica, sans-serif" font-size="38" font-weight="600" letter-spacing="-1">
+    <tspan fill="#FF6B35">smile</tspan>
+    <tspan fill="#000000">bank</tspan>
+  </text>
+</svg>
+

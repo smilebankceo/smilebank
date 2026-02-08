@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>적용금융사 삭제</title>
+  <link rel="stylesheet" href="/admin/admin.css" />
+  <style>
+    body { padding: 1.5rem; font-family: inherit; max-width: 420px; margin: 0 auto; }
+    .delete-header { margin-bottom: 1rem; }
+    .delete-header h1 { font-size: 1.1rem; margin: 0 0 0.25rem 0; color: #111; }
+    .delete-header .benefit-title { font-size: 0.9rem; color: #495057; }
+    .delete-list { margin: 1rem 0; max-height: 280px; overflow-y: auto; border: 1px solid #dee2e6; border-radius: 8px; padding: 0.75rem; background: #f8f9fa; }
+    .delete-item { display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0; font-size: 13px; }
+    .delete-item input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; }
+    .delete-item label { cursor: pointer; margin: 0; font-weight: normal; color: #495057; }
+    .delete-actions { margin-top: 1rem; }
+    .delete-actions .btn-save { padding: 8px 20px; background: #2563eb; color: #fff; border: none; border-radius: 6px; font-size: 14px; font-weight: 500; cursor: pointer; }
+    .delete-actions .btn-save:hover { background: #1d4ed8; }
+    .delete-empty { color: #6c757d; font-size: 13px; padding: 1rem; }
+  </style>
+</head>
+<body>
+  <div class="delete-header">
+    <h1>적용금융사 삭제</h1>
+    <p class="benefit-title">우대항목: <span id="benefitTitle">-</span></p>
+  </div>
+  <div class="delete-list" id="deleteList"></div>
+  <div class="delete-actions">
+    <button type="button" class="btn-save" id="btnSave">저장</button>
+  </div>
+
+  <script>
+    (function() {
+      const params = new URLSearchParams(window.location.search);
+      const benefit = params.get('benefit') || '';
+
+      const benefitTitles = {
+        salary50w: '급여 (50만원이상/월)',
+        autoTransfer3: '자동이체 (3건/월)',
+        savings10w: '적금 (10만원이상/월)'
+      };
+
+      document.getElementById('benefitTitle').textContent = benefitTitles[benefit] || benefit || '-';
+
+      let banks = [];
+      try {
+        const raw = sessionStorage.getItem('benefit_delete_banks');
+        if (raw) banks = JSON.parse(raw);
+      } catch (_) {}
+
+      const listEl = document.getElementById('deleteList');
+      if (banks.length === 0) {
+        listEl.innerHTML = '<p class="delete-empty">삭제할 금융사가 없습니다.</p>';
+      } else {
+        listEl.innerHTML = '';
+        banks.forEach(function(bankName) {
+          const item = document.createElement('div');
+          item.className = 'delete-item';
+          const id = 'cb_' + encodeURIComponent(bankName).replace(/%/g, '');
+          const input = document.createElement('input');
+          input.type = 'checkbox';
+          input.id = id;
+          input.name = 'bankDel';
+          input.dataset.name = bankName;
+          const label = document.createElement('label');
+          label.htmlFor = id;
+          label.textContent = bankName;
+          item.appendChild(input);
+          item.appendChild(label);
+          listEl.appendChild(item);
+        });
+      }
+
+      document.getElementById('btnSave').addEventListener('click', function() {
+        const toRemove = Array.from(listEl.querySelectorAll('input[name="bankDel"]:checked')).map(function(c) { return c.dataset.name; });
+        const newList = banks.filter(function(n) { return !toRemove.includes(n); });
+        if (window.opener) {
+          window.opener.postMessage({ type: 'mortgageBenefitBanksUpdate', benefit: benefit, banks: newList }, '*');
+        }
+        window.close();
+      });
+    })();
+  </script>
+</body>
+</html>

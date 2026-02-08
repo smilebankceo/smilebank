@@ -1,0 +1,1689 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SmileBank 관리자</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./admin.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="logo">SMILEBANK 관리자</div>
+    <div class="admin-nav">
+      <button id="goDashboard" class="nav-btn active">대시보드</button>
+      <button id="goUsers" class="nav-btn">사용자현황</button>
+      <button id="goCustomers" class="nav-btn">고객관리 →</button>
+      <button id="goBanks" class="nav-btn">금융기관</button>
+      <button id="goRules" class="nav-btn">대출규칙</button>
+      <button id="goDtiDsr" class="nav-btn">DTI/DSR/LTV설정</button>
+      <button id="goRegions" class="nav-btn">지역관리</button>
+      <button id="goData" class="nav-btn">데이터관리</button>
+      <button id="goRates" class="nav-btn">금리규칙</button>
+      <button id="logout" class="nav-btn logout">로그아웃</button>
+    </div>
+  </header>
+
+  <main id="admin-app">
+    <!-- 로그인 섹션 -->
+    <section id="admin-login" class="card">
+      <h2>관리자 로그인</h2>
+      <div class="login-form">
+        <div class="form-group">
+          <label for="adminCode">관리자 코드</label>
+          <input id="adminCode" type="password" placeholder="관리자 코드를 입력하세요" />
+          <small class="form-hint">관리자 코드: smilebank2025</small>
+        </div>
+        <button id="adminLogin" type="button" class="primary">로그인</button>
+      </div>
+      <div id="loginError" class="error hidden"></div>
+    </section>
+
+    <!-- 대시보드 섹션 -->
+    <section id="admin-dashboard" class="card hidden">
+      <h2>관리자 대시보드</h2>
+      
+      <div class="dashboard-stats">
+        <div class="stat-card">
+          <h3>등록된 금융기관</h3>
+          <div class="stat-number" id="bankCount">0</div>
+        </div>
+        <div class="stat-card">
+          <h3>활성 대출상품</h3>
+          <div class="stat-number" id="productCount">0</div>
+        </div>
+        <div class="stat-card">
+          <h3>등록된 사용자</h3>
+          <div class="stat-number" id="userCount">0</div>
+        </div>
+        <div class="stat-card">
+          <h3>최근 업데이트</h3>
+          <div class="stat-date" id="lastUpdate">-</div>
+        </div>
+        <div class="stat-card">
+          <h3>최근 사용자 입력</h3>
+          <div class="stat-number" id="submissionCount">0</div>
+        </div>
+      </div>
+
+      <div class="recent-changes">
+        <h3>최근 변경사항</h3>
+        <div id="changeLog" class="change-log">
+          <div class="change-item">
+            <span class="change-time">2025-01-13 14:30</span>
+            <span class="change-action">KB국민은행 DSR 상한 40%로 변경</span>
+          </div>
+          <div class="change-item">
+            <span class="change-time">2025-01-13 10:15</span>
+            <span class="change-action">신한은행 대환대출 프로모션 추가</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="recent-changes">
+        <h3>사용자 입력 내역</h3>
+        <div id="userSubmissions" class="change-log">
+          <!-- 최근 사용자 입력이 여기에 렌더링됩니다 -->
+        </div>
+      </div>
+
+      <div class="quick-actions">
+        <h3>빠른 작업</h3>
+        <div class="action-buttons">
+          <button id="addNewBank" class="action-btn">새 금융기관 추가</button>
+          <button id="updateRules" class="action-btn">대출규칙 일괄 업데이트</button>
+          <button id="exportSettings" class="action-btn">설정 내보내기</button>
+          <button id="importSettings" class="action-btn">설정 가져오기</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- DTI/DSR 설정 섹션 -->
+    <section id="admin-dti-dsr" class="card hidden">
+      <h2>DTI/DSR/LTV 설정</h2>
+      
+      <div class="section-header">
+        <button id="saveDtiDsr" class="primary">설정 저장</button>
+        <button id="resetDtiDsr" class="secondary">기본값 복원</button>
+        <button id="previewDtiDsr" class="secondary">미리보기</button>
+      </div>
+
+      <!-- 전체 기본 설정 -->
+      <div class="dti-dsr-section">
+        <h3>전체 기본 설정</h3>
+        <div class="settings-grid">
+          <div class="setting-item">
+            <label>기본 DTI 상한 (%)</label>
+            <input id="defaultDtiCap" type="number" min="0" max="100" step="0.1" value="40" />
+            <span class="setting-desc">전체 금융기관 기본 DTI 상한</span>
+          </div>
+          <div class="setting-item">
+            <label>기본 DSR 상한 (%)</label>
+            <input id="defaultDsrCap" type="number" min="0" max="100" step="0.1" value="40" />
+            <span class="setting-desc">전체 금융기관 기본 DSR 상한</span>
+          </div>
+          <div class="setting-item">
+            <label>기본 LTV 상한 (%)</label>
+            <input id="defaultLtvCap" type="number" min="0" max="100" step="0.1" value="50" />
+            <span class="setting-desc">전체 금융기관 기본 LTV 상한</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 금융기관 유형별 설정 -->
+      <div class="dti-dsr-section">
+        <h3>금융기관 유형별 설정</h3>
+        
+        <!-- 규제지역 설정 -->
+        <div class="area-category-section">
+          <h4>🏛️ 규제지역 설정</h4>
+          
+          <!-- 규제지역 은행권 -->
+          <div class="bank-category-section">
+            <h5>🏦 은행권</h5>
+            <div class="category-settings">
+              <div class="setting-item">
+                <label>DTI 적용 여부</label>
+                <select id="regulatedBankDtiApplies">
+                  <option value="true">적용</option>
+                  <option value="false">미적용</option>
+                </select>
+              </div>
+              <div class="setting-item">
+                <label>DTI 상한 (%)</label>
+                <input id="regulatedBankDtiCap" type="number" min="0" max="100" step="0.1" value="40" />
+              </div>
+              <div class="setting-item">
+                <label>DSR 상한 (%)</label>
+                <input id="regulatedBankDsrCap" type="number" min="0" max="100" step="0.1" value="40" />
+              </div>
+              <div class="setting-item">
+                <label>LTV 매매 상한 (%)</label>
+                <input id="regulatedBankLtvPurchase" type="number" min="0" max="100" step="0.1" value="40" />
+              </div>
+              <div class="setting-item">
+                <label>LTV 비매매 상한 (%)</label>
+                <input id="regulatedBankLtvLiving" type="number" min="0" max="100" step="0.1" value="70" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 규제지역 비은행권 -->
+          <div class="bank-category-section">
+            <h5>🏢 비은행권</h5>
+            <div class="category-settings">
+              <div class="setting-item">
+                <label>DTI 적용 여부</label>
+                <select id="regulatedNonBankDtiApplies">
+                  <option value="true">적용</option>
+                  <option value="false">미적용</option>
+                </select>
+              </div>
+              <div class="setting-item">
+                <label>DTI 상한 (%)</label>
+                <input id="regulatedNonBankDtiCap" type="number" min="0" max="100" step="0.1" value="40" />
+              </div>
+              <div class="setting-item">
+                <label>DSR 상한 (%)</label>
+                <input id="regulatedNonBankDsrCap" type="number" min="0" max="100" step="0.1" value="50" />
+              </div>
+              <div class="setting-item">
+                <label>LTV 매매 상한 (%)</label>
+                <input id="regulatedNonBankLtvPurchase" type="number" min="0" max="100" step="0.1" value="40" />
+              </div>
+              <div class="setting-item">
+                <label>LTV 비매매 상한 (%)</label>
+                <input id="regulatedNonBankLtvLiving" type="number" min="0" max="100" step="0.1" value="70" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 비규제지역 설정 -->
+        <div class="area-category-section">
+          <h4>🏘️ 비규제지역 설정</h4>
+          
+          <!-- 비규제지역 은행권 -->
+          <div class="bank-category-section">
+            <h5>🏦 은행권</h5>
+            <div class="category-settings">
+              <div class="setting-item">
+                <label>DTI 적용 여부</label>
+                <select id="nonRegulatedBankDtiApplies">
+                  <option value="true">적용</option>
+                  <option value="false">미적용</option>
+                </select>
+              </div>
+              <div class="setting-item">
+                <label>DTI 상한 (%)</label>
+                <input id="nonRegulatedBankDtiCap" type="number" min="0" max="100" step="0.1" value="40" />
+              </div>
+              <div class="setting-item">
+                <label>DSR 상한 (%)</label>
+                <input id="nonRegulatedBankDsrCap" type="number" min="0" max="100" step="0.1" value="50" />
+              </div>
+              <div class="setting-item">
+                <label>LTV 매매 상한 (%)</label>
+                <input id="nonRegulatedBankLtvPurchase" type="number" min="0" max="100" step="0.1" value="70" />
+              </div>
+              <div class="setting-item">
+                <label>LTV 비매매 상한 (%)</label>
+                <input id="nonRegulatedBankLtvLiving" type="number" min="0" max="100" step="0.1" value="70" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 비규제지역 비은행권 -->
+          <div class="bank-category-section">
+            <h5>🏢 비은행권</h5>
+            <div class="category-settings">
+              <div class="setting-item">
+                <label>DTI 적용 여부</label>
+                <select id="nonRegulatedNonBankDtiApplies">
+                  <option value="true">적용</option>
+                  <option value="false">미적용</option>
+                </select>
+              </div>
+              <div class="setting-item">
+                <label>DTI 상한 (%)</label>
+                <input id="nonRegulatedNonBankDtiCap" type="number" min="0" max="100" step="0.1" value="40" />
+              </div>
+              <div class="setting-item">
+                <label>DSR 상한 (%)</label>
+                <input id="nonRegulatedNonBankDsrCap" type="number" min="0" max="100" step="0.1" value="50" />
+              </div>
+              <div class="setting-item">
+                <label>LTV 매매 상한 (%)</label>
+                <input id="nonRegulatedNonBankLtvPurchase" type="number" min="0" max="100" step="0.1" value="70" />
+              </div>
+              <div class="setting-item">
+                <label>LTV 비매매 상한 (%)</label>
+                <input id="nonRegulatedNonBankLtvLiving" type="number" min="0" max="100" step="0.1" value="70" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 개별 금융기관 설정 -->
+      <div class="dti-dsr-section">
+        <h3>개별 금융기관 설정</h3>
+        <div class="section-header">
+          <button id="addCustomBank" class="secondary">+ 금융기관 추가</button>
+          <button id="refreshBankList" class="secondary">목록 새로고침</button>
+        </div>
+        
+        <!-- 금융기관 추가 모달 -->
+        <div id="addBankModal" class="modal hidden">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h3>금융기관 추가</h3>
+              <button id="closeAddBankModal" class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+              <div class="form-group">
+                <label>금융기관명</label>
+                <input id="newBankName" type="text" placeholder="예: KB국민은행" />
+              </div>
+              <div class="form-group">
+                <label>금융기관 코드</label>
+                <select id="newBankCode">
+                  <option value="">코드를 선택하세요</option>
+                  <optgroup label="🏦 은행권">
+                    <option value="kb">KB국민은행 (kb)</option>
+                    <option value="nh">NH농협은행 (nh)</option>
+                    <option value="sh">신한은행 (sh)</option>
+                    <option value="wr">우리은행 (wr)</option>
+                    <option value="hn">하나은행 (hn)</option>
+                    <option value="ct">씨티은행 (ct)</option>
+                    <option value="sc">SC제일은행 (sc)</option>
+                    <option value="mg">MG새마을금고 (mg)</option>
+                    <option value="kj">광주은행 (kj)</option>
+                    <option value="jb">전북은행 (jb)</option>
+                  </optgroup>
+                  <optgroup label="🏢 비은행권">
+                    <option value="samsung">삼성생명 (samsung)</option>
+                    <option value="hanwha">한화생명 (hanwha)</option>
+                    <option value="db">DB생명 (db)</option>
+                    <option value="kyobo">교보생명 (kyobo)</option>
+                    <option value="meritz">메리츠화재 (meritz)</option>
+                    <option value="dongbu">동부화재 (dongbu)</option>
+                    <option value="hyundai">현대해상 (hyundai)</option>
+                    <option value="hanhwa">한화손해보험 (hanhwa)</option>
+                    <option value="lotte">롯데손해보험 (lotte)</option>
+                    <option value="samsungfire">삼성화재 (samsungfire)</option>
+                  </optgroup>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>금융기관 유형</label>
+                <select id="newBankCategory">
+                  <option value="bank">🏦 은행권 (DSR 40%)</option>
+                  <option value="nonBank">🏢 비은행권 (DSR 50%)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>DTI 적용 여부</label>
+                <select id="newBankDtiApplies">
+                  <option value="true">적용</option>
+                  <option value="false">미적용</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>DTI 상한 (%)</label>
+                <input id="newBankDtiCap" type="number" min="0" max="100" step="0.1" value="40" />
+              </div>
+              <div class="form-group">
+                <label>DSR 상한 (%)</label>
+                <input id="newBankDsrCap" type="number" min="0" max="100" step="0.1" value="40" readonly />
+              </div>
+              <div class="form-group">
+                <label>LTV 상한 (%)</label>
+                <input id="newBankLtvCap" type="number" min="0" max="100" step="0.1" value="50" />
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button id="confirmAddBank" class="primary">추가</button>
+              <button id="cancelAddBank" class="secondary">취소</button>
+            </div>
+          </div>
+        </div>
+        
+        <div id="customBanksList" class="custom-banks-list">
+          <!-- 개별 금융기관 설정이 여기에 동적으로 표시됩니다 -->
+        </div>
+      </div>
+
+      <!-- 설정 미리보기 -->
+      <div class="dti-dsr-section">
+        <h3>설정 미리보기</h3>
+        <div id="dtiDsrPreview" class="preview-container">
+          <!-- 설정 미리보기가 여기에 표시됩니다 -->
+        </div>
+      </div>
+
+      <!-- 적용 범위 및 예외 설정 -->
+      <div class="dti-dsr-section">
+        <h3>적용 범위 및 예외</h3>
+        <div class="settings-grid">
+          <div class="setting-item">
+            <label>규제지역 적용</label>
+            <select id="regulatedAreaApplies">
+              <option value="true">적용</option>
+              <option value="false">미적용</option>
+            </select>
+            <span class="setting-desc">규제지역에서 DTI/DSR 적용 여부</span>
+          </div>
+          <div class="setting-item">
+            <label>비규제지역 적용</label>
+            <select id="nonRegulatedAreaApplies">
+              <option value="true">적용</option>
+              <option value="false">미적용</option>
+            </select>
+            <span class="setting-desc">비규제지역에서 DTI/DSR 적용 여부</span>
+          </div>
+          <div class="setting-item">
+            <label>예외 조건</label>
+            <textarea id="exceptionConditions" placeholder="예외 조건을 입력하세요 (예: 소득 1억 이상 시 DTI 50% 적용)"></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 사용자 현황 섹션 -->
+    <section id="admin-users" class="card hidden">
+      <h2>사용자 현황</h2>
+      <div class="section-header">
+        <button id="refreshUsers" class="secondary">새로고침</button>
+        <button id="exportUsers" class="secondary">데이터 내보내기</button>
+      </div>
+      
+      <div class="users-summary">
+        <div class="summary-card">
+          <h3>전체 사용자</h3>
+          <div class="summary-number" id="totalUsers">0</div>
+        </div>
+        <div class="summary-card">
+          <h3>부동산 등록 사용자</h3>
+          <div class="summary-number" id="usersWithProperties">0</div>
+        </div>
+        <div class="summary-card">
+          <h3>대출 등록 사용자</h3>
+          <div class="summary-number" id="usersWithLoans">0</div>
+        </div>
+      </div>
+      
+      <div id="usersTable" class="data-table">
+        <!-- 사용자 목록이 여기에 표시됩니다 -->
+      </div>
+    </section>
+
+    <!-- 고객관리 섹션 -->
+    <section id="admin-customers" class="card hidden">
+      <h2>고객관리</h2>
+      
+      <div class="customers-header">
+        <button id="addCustomer" class="primary">새 고객 추가</button>
+        <div class="search-box">
+          <input id="customerSearch" type="text" placeholder="고객명 또는 연락처 검색..." />
+        </div>
+        <div class="filter-box">
+          <select id="customerFilter">
+            <option value="all">전체 고객</option>
+            <option value="active">활성 고객</option>
+            <option value="completed">완료된 대출</option>
+            <option value="pending">심사중</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="customers-stats">
+        <div class="stat-card">
+          <h3>총 고객수</h3>
+          <div class="stat-number" id="totalCustomers">0</div>
+        </div>
+        <div class="stat-card">
+          <h3>활성 대출</h3>
+          <div class="stat-number" id="activeLoans">0</div>
+        </div>
+        <div class="stat-card">
+          <h3>심사중</h3>
+          <div class="stat-number" id="pendingLoans">0</div>
+        </div>
+        <div class="stat-card">
+          <h3>총 대출금액</h3>
+          <div class="stat-number" id="totalLoanAmount">0</div>
+        </div>
+      </div>
+
+      <div class="customers-list" id="customersList">
+        <!-- 고객 테이블이 여기에 동적으로 생성됩니다 -->
+        <div class="customers-table-container">
+          <table class="customers-table">
+            <thead>
+              <tr>
+                <th>고객명</th>
+                <th>연락처</th>
+                <th>상태</th>
+                <th>대출금액</th>
+                <th>집행일/신청일</th>
+                <th>금리</th>
+                <th>기간</th>
+                <th>상품</th>
+                <th>작업</th>
+              </tr>
+            </thead>
+            <tbody id="customersTableBody">
+              <!-- 고객 데이터가 여기에 동적으로 생성됩니다 -->
+              <tr>
+                <td><a href="#" class="customer-name-link" data-customer-id="1">김철수</a></td>
+                <td>010-1234-5678</td>
+                <td><span class="customer-status active">활성</span></td>
+                <td>3억 5천만원</td>
+                <td>2025-01-15</td>
+                <td>3.85%</td>
+                <td>30년</td>
+                <td>주택담보대출</td>
+                <td>
+                  <button class="edit-customer-btn" data-customer-id="1">편집</button>
+                </td>
+              </tr>
+              <tr>
+                <td><a href="#" class="customer-name-link" data-customer-id="2">이영희</a></td>
+                <td>010-2345-6789</td>
+                <td><span class="customer-status pending">심사중</span></td>
+                <td>2억 2천만원</td>
+                <td>2025-01-12</td>
+                <td>4.20%</td>
+                <td>25년</td>
+                <td>전세대출</td>
+                <td>
+                  <button class="edit-customer-btn" data-customer-id="2">편집</button>
+                </td>
+              </tr>
+              <tr>
+                <td><a href="#" class="customer-name-link" data-customer-id="3">박민수</a></td>
+                <td>010-3456-7890</td>
+                <td><span class="customer-status completed">완료</span></td>
+                <td>1억 8천만원</td>
+                <td>2024-12-20</td>
+                <td>3.95%</td>
+                <td>20년</td>
+                <td>대환대출</td>
+                <td>
+                  <button class="edit-customer-btn" data-customer-id="3">편집</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 금융기관 관리 섹션 -->
+    <section id="admin-banks" class="card hidden">
+      <h2>금융기관 관리</h2>
+      
+      <div class="section-header">
+        <button id="addBank" class="primary">+ 새 금융기관 추가</button>
+        <button id="refreshBanks" class="secondary">새로고침</button>
+        <button id="exportBanks" class="secondary">데이터 내보내기</button>
+      </div>
+
+      <!-- 금융기관 필터 -->
+      <div class="filter-section">
+        <div class="filter-group">
+          <label>금융기관 유형</label>
+          <select id="bankCategoryFilter">
+            <option value="all">전체</option>
+            <option value="bank">🏦 은행권</option>
+            <option value="mutual">🏛️ 상호금융</option>
+            <option value="securities">📈 증권사</option>
+            <option value="nonBank">🏢 비은행권</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>지역 규제</label>
+          <select id="areaRegulationFilter">
+            <option value="all">전체</option>
+            <option value="regulated">규제지역</option>
+            <option value="nonRegulated">비규제지역</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>검색</label>
+          <input id="bankSearch" type="text" placeholder="금융기관명 또는 코드 검색" />
+        </div>
+      </div>
+
+      <!-- 금융기관 목록 -->
+      <div id="banksList" class="banks-list">
+        <!-- 금융기관 목록이 여기에 표시됩니다 -->
+      </div>
+    </section>
+
+    <!-- 금융기관 수정 페이지 -->
+    <section id="admin-bank-edit" class="card hidden">
+      <h2>금융기관 설정</h2>
+      
+      <div class="section-header">
+        <button id="backToBanks" class="secondary">← 목록으로</button>
+        <button id="saveBankSettings" class="primary">설정 저장</button>
+        <button id="resetBankSettings" class="secondary">기본값 복원</button>
+      </div>
+
+      <!-- 금융기관 기본 정보 -->
+      <div class="bank-info-section">
+        <h3>기본 정보</h3>
+        <div class="info-grid">
+          <div class="info-item">
+            <label>금융기관명</label>
+            <input id="editBankName" type="text" readonly />
+          </div>
+          <div class="info-item">
+            <label>금융기관 코드</label>
+            <input id="editBankCode" type="text" readonly />
+          </div>
+          <div class="info-item">
+            <label>금융기관 유형</label>
+            <input id="editBankCategory" type="text" readonly />
+          </div>
+        </div>
+      </div>
+
+      <!-- 규제지역 설정 -->
+      <div class="bank-settings-section">
+        <h3>🏛️ 규제지역 설정</h3>
+        <div class="settings-grid">
+          <div class="setting-item">
+            <label>DTI 적용 여부</label>
+            <select id="editRegulatedDtiApplies">
+              <option value="true">적용</option>
+              <option value="false">미적용</option>
+            </select>
+          </div>
+          <div class="setting-item">
+            <label>DTI 상한 (%)</label>
+            <input id="editRegulatedDtiCap" type="number" min="0" max="100" step="0.1" />
+          </div>
+          <div class="setting-item">
+            <label>DSR 상한 (%)</label>
+            <input id="editRegulatedDsrCap" type="number" min="0" max="100" step="0.1" />
+          </div>
+          <div class="setting-item">
+            <label>LTV 매매 상한 (%)</label>
+            <input id="editRegulatedLtvPurchase" type="number" min="0" max="100" step="0.1" />
+          </div>
+          <div class="setting-item">
+            <label>LTV 비매매 상한 (%)</label>
+            <input id="editRegulatedLtvLiving" type="number" min="0" max="100" step="0.1" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 비규제지역 설정 -->
+      <div class="bank-settings-section">
+        <h3>🏘️ 비규제지역 설정</h3>
+        <div class="settings-grid">
+          <div class="setting-item">
+            <label>DTI 적용 여부</label>
+            <select id="editNonRegulatedDtiApplies">
+              <option value="true">적용</option>
+              <option value="false">미적용</option>
+            </select>
+          </div>
+          <div class="setting-item">
+            <label>DTI 상한 (%)</label>
+            <input id="editNonRegulatedDtiCap" type="number" min="0" max="100" step="0.1" />
+          </div>
+          <div class="setting-item">
+            <label>DSR 상한 (%)</label>
+            <input id="editNonRegulatedDsrCap" type="number" min="0" max="100" step="0.1" />
+          </div>
+          <div class="setting-item">
+            <label>LTV 매매 상한 (%)</label>
+            <input id="editNonRegulatedLtvPurchase" type="number" min="0" max="100" step="0.1" />
+          </div>
+          <div class="setting-item">
+            <label>LTV 비매매 상한 (%)</label>
+            <input id="editNonRegulatedLtvLiving" type="number" min="0" max="100" step="0.1" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 상품별 규칙 -->
+      <div class="bank-settings-section">
+        <h3>상품별 규칙</h3>
+        <div class="product-rules">
+          <div class="product-rule-item">
+            <label>주택담보대출 가산금리 (bps)</label>
+            <input id="editMortgageSpread" type="number" min="0" max="1000" step="1" />
+          </div>
+          <div class="product-rule-item">
+            <label>전세자금대출 지원</label>
+            <select id="editJeonseSupport">
+              <option value="true">지원</option>
+              <option value="false">미지원</option>
+            </select>
+          </div>
+          <div class="product-rule-item">
+            <label>대환대출 지원</label>
+            <select id="editRefinanceSupport">
+              <option value="true">지원</option>
+              <option value="false">미지원</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 대출규칙 관리 섹션 -->
+    <section id="admin-rules" class="card hidden">
+      <h2>대출규칙 관리</h2>
+      
+      <div class="rules-tabs">
+        <button class="tab-btn active" data-tab="ltv">LTV 규칙</button>
+        <button class="tab-btn" data-tab="dti">DTI 규칙</button>
+        <button class="tab-btn" data-tab="dsr">DSR 규칙</button>
+        <button class="tab-btn" data-tab="exceptions">예외규칙</button>
+      </div>
+
+      <div class="tab-content">
+        <div id="ltv-tab" class="tab-panel active">
+          <h3>LTV (Loan-to-Value) 규칙</h3>
+          <div class="rule-section">
+            <h4>규제지역</h4>
+            <div class="rule-grid">
+              <div class="rule-item">
+                <label>1주택 구매</label>
+                <input type="number" step="0.01" min="0" max="1" id="ltv-regulated-purchase-one" value="0.50" />
+                <span class="rule-unit">%</span>
+              </div>
+              <div class="rule-item">
+                <label>2주택 이상 구매</label>
+                <input type="number" step="0.01" min="0" max="1" id="ltv-regulated-purchase-multi" value="0.30" />
+                <span class="rule-unit">%</span>
+              </div>
+              <div class="rule-item">
+                <label>거주용</label>
+                <input type="number" step="0.01" min="0" max="1" id="ltv-regulated-living" value="0.40" />
+                <span class="rule-unit">%</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="rule-section">
+            <h4>비규제지역</h4>
+            <div class="rule-grid">
+              <div class="rule-item">
+                <label>1주택 구매</label>
+                <input type="number" step="0.01" min="0" max="1" id="ltv-non-regulated-purchase-one" value="0.70" />
+                <span class="rule-unit">%</span>
+              </div>
+              <div class="rule-item">
+                <label>2주택 이상 구매</label>
+                <input type="number" step="0.01" min="0" max="1" id="ltv-non-regulated-purchase-multi" value="0.60" />
+                <span class="rule-unit">%</span>
+              </div>
+              <div class="rule-item">
+                <label>거주용</label>
+                <input type="number" step="0.01" min="0" max="1" id="ltv-non-regulated-living" value="0.60" />
+                <span class="rule-unit">%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="dti-tab" class="tab-panel">
+          <h3>DTI (Debt-to-Income) 규칙</h3>
+          <div class="rule-section">
+            <div class="rule-item">
+              <label>DTI 상한</label>
+              <input type="number" step="0.01" min="0" max="1" id="dti-cap" value="0.40" />
+              <span class="rule-unit">%</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="dsr-tab" class="tab-panel">
+          <h3>DSR (Debt Service Ratio) 규칙</h3>
+          <div class="rule-section">
+            <div class="rule-item">
+              <label>DSR 상한</label>
+              <input type="number" step="0.01" min="0" max="1" id="dsr-cap" value="0.40" />
+              <span class="rule-unit">%</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="exceptions-tab" class="tab-panel">
+          <h3>예외규칙</h3>
+          <div class="rule-section">
+            <div class="rule-item">
+              <label>소형단지 특별규칙</label>
+              <input type="text" id="small-complex-rule" value="appraisal_value * 0.8 - jeonse_deposit" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rules-actions">
+        <button id="saveRules" class="primary">규칙 저장</button>
+        <button id="resetRules" class="secondary">초기화</button>
+        <button id="previewRules" class="secondary">미리보기</button>
+      </div>
+    </section>
+
+    <!-- 지역 관리 섹션 -->
+    <section id="admin-regions" class="card hidden">
+      <h2>지역 규제 관리</h2>
+      
+      <div class="region-tabs">
+        <button class="tab-btn active" data-tab="templates">템플릿 관리</button>
+        <button class="tab-btn" data-tab="regions">지역 설정</button>
+        <button class="tab-btn" data-tab="exceptions">예외 지역</button>
+      </div>
+
+      <div class="tab-content">
+        <!-- 템플릿 관리 탭 -->
+        <div id="templates-tab" class="tab-panel active">
+          <h3>지역 템플릿 관리</h3>
+          <div class="template-grid">
+            <div class="template-card">
+              <h4>수도권</h4>
+              <p>서울, 경기, 인천</p>
+              <div class="template-settings">
+                <label>
+                  <input type="checkbox" id="template-metropolitan-regulated" checked />
+                  규제지역
+                </label>
+                <label>
+                  <input type="checkbox" id="template-metropolitan-land-permit" checked />
+                  토지거래허가구역
+                </label>
+                <label>
+                  LTV 배수: <input type="number" step="0.1" min="0" max="1" id="template-metropolitan-ltv" value="0.5" />
+                </label>
+              </div>
+            </div>
+
+            <div class="template-card">
+              <h4>광역시</h4>
+              <p>부산, 대구, 대전, 광주, 울산, 세종</p>
+              <div class="template-settings">
+                <label>
+                  <input type="checkbox" id="template-metropolitan-city-regulated" checked />
+                  규제지역
+                </label>
+                <label>
+                  <input type="checkbox" id="template-metropolitan-city-land-permit" />
+                  토지거래허가구역
+                </label>
+                <label>
+                  LTV 배수: <input type="number" step="0.1" min="0" max="1" id="template-metropolitan-city-ltv" value="0.6" />
+                </label>
+              </div>
+            </div>
+
+            <div class="template-card">
+              <h4>일반시/군</h4>
+              <p>기타 시/군</p>
+              <div class="template-settings">
+                <label>
+                  <input type="checkbox" id="template-general-regulated" />
+                  규제지역
+                </label>
+                <label>
+                  <input type="checkbox" id="template-general-land-permit" />
+                  토지거래허가구역
+                </label>
+                <label>
+                  LTV 배수: <input type="number" step="0.1" min="0" max="1" id="template-general-ltv" value="0.7" />
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 지역 설정 탭 -->
+        <div id="regions-tab" class="tab-panel">
+          <h3>지역별 설정</h3>
+          <div class="region-search">
+            <input type="text" id="regionSearch" placeholder="지역 검색..." />
+          </div>
+          
+          <div class="region-groups">
+            <div class="region-group">
+              <h4>수도권</h4>
+              <div class="region-items">
+                <div class="region-item">
+                  <span class="region-name">서울특별시</span>
+                  <div class="region-controls">
+                    <label><input type="checkbox" data-region="seoul" data-type="regulated" checked /> 규제지역</label>
+                    <label><input type="checkbox" data-region="seoul" data-type="land_permit" checked /> 토지거래허가구역</label>
+                    <button class="edit-districts-btn" data-region="seoul">구/군/동 설정</button>
+                  </div>
+                </div>
+                <div class="region-item">
+                  <span class="region-name">경기도</span>
+                  <div class="region-controls">
+                    <label><input type="checkbox" data-region="gyeonggi" data-type="regulated" checked /> 규제지역</label>
+                    <label><input type="checkbox" data-region="gyeonggi" data-type="land_permit" /> 토지거래허가구역</label>
+                    <button class="edit-districts-btn" data-region="gyeonggi">시/군/구 설정</button>
+                  </div>
+                </div>
+                <div class="region-item">
+                  <span class="region-name">인천광역시</span>
+                  <div class="region-controls">
+                    <label><input type="checkbox" data-region="incheon" data-type="regulated" checked /> 규제지역</label>
+                    <label><input type="checkbox" data-region="incheon" data-type="land_permit" /> 토지거래허가구역</label>
+                    <button class="edit-districts-btn" data-region="incheon">구/군/동 설정</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="region-group">
+              <h4>광역시</h4>
+              <div class="region-items">
+                <div class="region-item">
+                  <span class="region-name">부산광역시</span>
+                  <div class="region-controls">
+                    <label><input type="checkbox" data-region="busan" data-type="regulated" checked /> 규제지역</label>
+                    <label><input type="checkbox" data-region="busan" data-type="land_permit" /> 토지거래허가구역</label>
+                    <button class="edit-districts-btn" data-region="busan">구/군/동 설정</button>
+                  </div>
+                </div>
+                <div class="region-item">
+                  <span class="region-name">대구광역시</span>
+                  <div class="region-controls">
+                    <label><input type="checkbox" data-region="daegu" data-type="regulated" checked /> 규제지역</label>
+                    <label><input type="checkbox" data-region="daegu" data-type="land_permit" /> 토지거래허가구역</label>
+                    <button class="edit-districts-btn" data-region="daegu">구/군/동 설정</button>
+                  </div>
+                </div>
+                <div class="region-item">
+                  <span class="region-name">대전광역시</span>
+                  <div class="region-controls">
+                    <label><input type="checkbox" data-region="daejeon" data-type="regulated" checked /> 규제지역</label>
+                    <label><input type="checkbox" data-region="daejeon" data-type="land_permit" /> 토지거래허가구역</label>
+                    <button class="edit-districts-btn" data-region="daejeon">구/군/동 설정</button>
+                  </div>
+                </div>
+                <div class="region-item">
+                  <span class="region-name">광주광역시</span>
+                  <div class="region-controls">
+                    <label><input type="checkbox" data-region="gwangju" data-type="regulated" checked /> 규제지역</label>
+                    <label><input type="checkbox" data-region="gwangju" data-type="land_permit" /> 토지거래허가구역</label>
+                    <button class="edit-districts-btn" data-region="gwangju">구/군/동 설정</button>
+                  </div>
+                </div>
+                <div class="region-item">
+                  <span class="region-name">울산광역시</span>
+                  <div class="region-controls">
+                    <label><input type="checkbox" data-region="ulsan" data-type="regulated" checked /> 규제지역</label>
+                    <label><input type="checkbox" data-region="ulsan" data-type="land_permit" /> 토지거래허가구역</label>
+                    <button class="edit-districts-btn" data-region="ulsan">구/군/동 설정</button>
+                  </div>
+                </div>
+                <div class="region-item">
+                  <span class="region-name">세종특별자치시</span>
+                  <div class="region-controls">
+                    <label><input type="checkbox" data-region="sejong" data-type="regulated" checked /> 규제지역</label>
+                    <label><input type="checkbox" data-region="sejong" data-type="land_permit" /> 토지거래허가구역</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="region-group">
+              <h4>기타 지역</h4>
+              <div class="region-items">
+                <div class="region-item">
+                  <span class="region-name">강원특별자치도</span>
+                  <div class="region-controls">
+                    <label><input type="checkbox" data-region="gangwon" data-type="regulated" /> 규제지역</label>
+                    <label><input type="checkbox" data-region="gangwon" data-type="land_permit" /> 토지거래허가구역</label>
+                    <button class="edit-districts-btn" data-region="gangwon">시/군/구 설정</button>
+                  </div>
+                </div>
+                <div class="region-item">
+                  <span class="region-name">충청북도</span>
+                  <div class="region-controls">
+                    <label><input type="checkbox" data-region="chungbuk" data-type="regulated" /> 규제지역</label>
+                    <label><input type="checkbox" data-region="chungbuk" data-type="land_permit" /> 토지거래허가구역</label>
+                    <button class="edit-districts-btn" data-region="chungbuk">시/군/구 설정</button>
+                  </div>
+                </div>
+                <div class="region-item">
+                  <span class="region-name">충청남도</span>
+                  <div class="region-controls">
+                    <label><input type="checkbox" data-region="chungnam" data-type="regulated" /> 규제지역</label>
+                    <label><input type="checkbox" data-region="chungnam" data-type="land_permit" /> 토지거래허가구역</label>
+                    <button class="edit-districts-btn" data-region="chungnam">시/군/구 설정</button>
+                  </div>
+                </div>
+                <div class="region-item">
+                  <span class="region-name">전북특별자치도</span>
+                  <div class="region-controls">
+                    <label><input type="checkbox" data-region="jeonbuk" data-type="regulated" /> 규제지역</label>
+                    <label><input type="checkbox" data-region="jeonbuk" data-type="land_permit" /> 토지거래허가구역</label>
+                    <button class="edit-districts-btn" data-region="jeonbuk">시/군/구 설정</button>
+                  </div>
+                </div>
+                <div class="region-item">
+                  <span class="region-name">전라남도</span>
+                  <div class="region-controls">
+                    <label><input type="checkbox" data-region="jeonnam" data-type="regulated" /> 규제지역</label>
+                    <label><input type="checkbox" data-region="jeonnam" data-type="land_permit" /> 토지거래허가구역</label>
+                    <button class="edit-districts-btn" data-region="jeonnam">시/군/구 설정</button>
+                  </div>
+                </div>
+                <div class="region-item">
+                  <span class="region-name">경상북도</span>
+                  <div class="region-controls">
+                    <label><input type="checkbox" data-region="gyeongbuk" data-type="regulated" /> 규제지역</label>
+                    <label><input type="checkbox" data-region="gyeongbuk" data-type="land_permit" /> 토지거래허가구역</label>
+                    <button class="edit-districts-btn" data-region="gyeongbuk">시/군/구 설정</button>
+                  </div>
+                </div>
+                <div class="region-item">
+                  <span class="region-name">경상남도</span>
+                  <div class="region-controls">
+                    <label><input type="checkbox" data-region="gyeongnam" data-type="regulated" /> 규제지역</label>
+                    <label><input type="checkbox" data-region="gyeongnam" data-type="land_permit" /> 토지거래허가구역</label>
+                    <button class="edit-districts-btn" data-region="gyeongnam">시/군/구 설정</button>
+                  </div>
+                </div>
+                <div class="region-item">
+                  <span class="region-name">제주특별자치도</span>
+                  <div class="region-controls">
+                    <label><input type="checkbox" data-region="jeju" data-type="regulated" /> 규제지역</label>
+                    <label><input type="checkbox" data-region="jeju" data-type="land_permit" /> 토지거래허가구역</label>
+                    <button class="edit-districts-btn" data-region="jeju">시/군/구 설정</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 예외 지역 탭 -->
+        <div id="exceptions-tab" class="tab-panel">
+          <h3>예외 지역 설정</h3>
+          <p class="muted">템플릿과 다른 설정이 필요한 지역들을 관리합니다.</p>
+          
+          <div class="exceptions-list" id="exceptionsList">
+            <!-- 예외 지역들이 여기에 동적으로 추가됩니다 -->
+          </div>
+          
+          <div class="add-exception">
+            <button id="addException" class="primary">예외 지역 추가</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="region-actions">
+        <button id="saveRegions" class="primary">지역 설정 저장</button>
+        <button id="resetRegions" class="secondary">초기화</button>
+        <button id="importRegions" class="secondary">정부 데이터 가져오기</button>
+        <button id="previewRegions" class="secondary">미리보기</button>
+      </div>
+    </section>
+
+    <section id="admin-data" class="card hidden">
+      <h2>데이터 관리</h2>
+      
+      <div class="data-sections">
+        <div class="data-section">
+          <h3>KB 시세 데이터</h3>
+          <div class="upload-area">
+            <input type="file" id="kbCsvUpload" accept=".csv" />
+            <button id="uploadKbCsv" class="primary">업로드</button>
+            <div id="kbUploadStatus" class="status"></div>
+          </div>
+          <div class="data-info">
+            <p>현재 파일: <span id="currentKbFile">KB_20251010.csv</span></p>
+            <p>마지막 업데이트: <span id="kbLastUpdate">2025-01-10 09:00</span></p>
+          </div>
+        </div>
+
+        <div class="data-section">
+          <h3>단지 정보 데이터</h3>
+          <div class="upload-area">
+            <input type="file" id="unitCsvUpload" accept=".csv" />
+            <button id="uploadUnitCsv" class="primary">업로드</button>
+            <div id="unitUploadStatus" class="status"></div>
+          </div>
+          <div class="data-info">
+            <p>현재 파일: <span id="currentUnitFile">units/index.csv</span></p>
+            <p>마지막 업데이트: <span id="unitLastUpdate">2025-01-10 09:00</span></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 금리 규칙 섹션 -->
+    <section id="admin-rates" class="card hidden">
+      <h2>금리 규칙 관리</h2>
+      <div class="rule-section">
+        <h3>금일 기준금리 입력</h3>
+        <div class="rule-grid">
+          <div class="rule-item">
+            <label>기준일</label>
+            <input type="date" id="rate-date" />
+          </div>
+        </div>
+
+        <!-- 평가기관별 금융채 매트릭스 -->
+        <div class="rate-matrix">
+          <div class="rate-row rate-header">
+            <div class="rate-cell"></div>
+            <div class="rate-cell">나이스</div>
+            <div class="rate-cell">한국</div>
+            <div class="rate-cell">KIS</div>
+            <div class="rate-cell">FNP</div>
+          </div>
+          <div class="rate-row">
+            <div class="rate-cell rate-label">금융채 5년물(%)</div>
+            <div class="rate-cell"><input type="number" step="0.01" id="bond-nice-5y" /></div>
+            <div class="rate-cell"><input type="number" step="0.01" id="bond-korea-5y" /></div>
+            <div class="rate-cell"><input type="number" step="0.01" id="bond-kis-5y" /></div>
+            <div class="rate-cell"><input type="number" step="0.01" id="bond-fnp-5y" /></div>
+          </div>
+          <div class="rate-row">
+            <div class="rate-cell rate-label">금융채 2년물(%)</div>
+            <div class="rate-cell"><input type="number" step="0.01" id="bond-nice-2y" /></div>
+            <div class="rate-cell"><input type="number" step="0.01" id="bond-korea-2y" /></div>
+            <div class="rate-cell"><input type="number" step="0.01" id="bond-kis-2y" /></div>
+            <div class="rate-cell"><input type="number" step="0.01" id="bond-fnp-2y" /></div>
+          </div>
+          <div class="rate-row">
+            <div class="rate-cell rate-label">금융채 1년물(%)</div>
+            <div class="rate-cell"><input type="number" step="0.01" id="bond-nice-1y" /></div>
+            <div class="rate-cell"><input type="number" step="0.01" id="bond-korea-1y" /></div>
+            <div class="rate-cell"><input type="number" step="0.01" id="bond-kis-1y" /></div>
+            <div class="rate-cell"><input type="number" step="0.01" id="bond-fnp-1y" /></div>
+          </div>
+          <div class="rate-row">
+            <div class="rate-cell rate-label">금융채 6개월물(%)</div>
+            <div class="rate-cell"><input type="number" step="0.01" id="bond-nice-6m" /></div>
+            <div class="rate-cell"><input type="number" step="0.01" id="bond-korea-6m" /></div>
+            <div class="rate-cell"><input type="number" step="0.01" id="bond-kis-6m" /></div>
+            <div class="rate-cell"><input type="number" step="0.01" id="bond-fnp-6m" /></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 코픽스 (날짜 기반, 금일 기준금리 바로 아래) -->
+      <div class="rule-section">
+        <h3>코픽스 (날짜 입력)</h3>
+        <div class="rule-grid">
+          <div class="rule-item">
+            <label>기준일</label>
+            <input type="date" id="cofix-date" />
+          </div>
+          <div class="rule-item">
+            <label>신잔액코픽스(%)</label>
+            <input type="number" step="0.01" id="rate-cofix-new-balance" />
+          </div>
+          <div class="rule-item">
+            <label>신규코픽스(%)</label>
+            <input type="number" step="0.01" id="rate-cofix-new" />
+          </div>
+          <div class="rule-item">
+            <label>잔액코픽스(%)</label>
+            <input type="number" step="0.01" id="rate-cofix-balance" />
+          </div>
+        </div>
+      </div>
+
+      <div class="rule-section">
+        <h3>금융사별 금리 산정 규칙</h3>
+        <div id="bankRateRules" class="rule-grid"></div>
+        <div style="margin-top:1rem;">
+          <button id="addBankRateRule" class="secondary">금융사 규칙 추가</button>
+        </div>
+      </div>
+
+      <div class="rules-actions">
+        <button id="saveRates" class="primary">금리/규칙 저장</button>
+        <button id="reloadRates" class="secondary">불러오기</button>
+      </div>
+
+      
+
+      <div class="rule-section">
+        <h3>실행 금리 기록</h3>
+        <div class="rule-grid">
+          <div class="rule-item">
+            <label>금융사 코드</label>
+            <input type="text" id="exec-bank-code" placeholder="예: kb" />
+          </div>
+          <div class="rule-item">
+            <label>상품명</label>
+            <input type="text" id="exec-product" placeholder="예: mortgage" />
+          </div>
+          <div class="rule-item">
+            <label>적용금리(%)</label>
+            <input type="number" step="0.01" id="exec-rate" />
+          </div>
+        </div>
+        <div class="rules-actions">
+          <button id="recordExecution" class="primary">오늘 실행 금리 저장</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 금융기관 추가/편집 모달 -->
+  <div id="bankModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modalTitle">새 금융기관 추가</h3>
+        <button id="closeModal" class="close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="bankForm">
+          <div class="form-group">
+            <label>금융기관 코드</label>
+            <input type="text" id="bankCode" required />
+          </div>
+          <div class="form-group">
+            <label>금융기관명</label>
+            <input type="text" id="bankName" required />
+          </div>
+          <div class="form-group">
+            <label>DTI 적용 여부</label>
+            <select id="bankDtiApplies">
+              <option value="true">적용</option>
+              <option value="false">미적용</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>DTI 상한 (%)</label>
+            <input type="number" step="0.01" min="0" max="1" id="bankDtiCap" value="0.40" />
+          </div>
+          <div class="form-group">
+            <label>DSR 상한 (%)</label>
+            <input type="number" step="0.01" min="0" max="1" id="bankDsrCap" value="0.40" />
+          </div>
+          
+          <div class="product-rules">
+            <h4>상품별 규칙</h4>
+            <div class="product-rule">
+              <label>담보대출 가산금리 (bps)</label>
+              <input type="number" id="mortgageSpread" value="80" />
+            </div>
+            <div class="product-rule">
+              <label>전세대출 지원 여부</label>
+              <select id="jeonseSupports">
+                <option value="true">지원</option>
+                <option value="false">미지원</option>
+              </select>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button id="saveBank" class="primary">저장</button>
+        <button id="cancelBank" class="secondary">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 금융기관 세부 정보 모달 -->
+  <div id="bankDetailModal" class="modal hidden">
+    <div class="modal-content bank-detail-modal">
+      <div class="modal-header">
+        <h3 id="bankDetailTitle">금융기관 세부 정보</h3>
+        <button id="closeBankDetailModal" class="close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="bank-detail-content">
+          <!-- 기본 정보 섹션 -->
+          <div class="detail-section">
+            <h4>기본 정보</h4>
+            <div class="detail-grid">
+              <div class="detail-item">
+                <label>금융기관명</label>
+                <span id="detailBankName">-</span>
+              </div>
+              <div class="detail-item">
+                <label>코드</label>
+                <span id="detailBankCode">-</span>
+              </div>
+              <div class="detail-item">
+                <label>DTI 적용</label>
+                <span id="detailDtiApplies">-</span>
+              </div>
+              <div class="detail-item">
+                <label>DTI 상한</label>
+                <span id="detailDtiCap">-</span>
+              </div>
+              <div class="detail-item">
+                <label>DSR 상한</label>
+                <span id="detailDsrCap">-</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 부수거래 섹션 -->
+          <div class="detail-section">
+            <h4>부수거래</h4>
+            <div class="detail-grid">
+              <div class="detail-item">
+                <label>담보대출 가산금리</label>
+                <span id="detailMortgageSpread">-</span>
+              </div>
+              <div class="detail-item">
+                <label>전세대출 지원</label>
+                <span id="detailJeonseSupport">-</span>
+              </div>
+              <div class="detail-item">
+                <label>대환대출 지원</label>
+                <span id="detailRefinanceSupport">-</span>
+              </div>
+              <div class="detail-item">
+                <label>최소 감액 조건</label>
+                <span id="detailMinReduction">-</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 기준금리 섹션 -->
+          <div class="detail-section">
+            <h4>기준금리</h4>
+            <div class="detail-grid">
+              <div class="detail-item">
+                <label>금융채 5년물</label>
+                <span id="detailFinancialBond5Y">-</span>
+              </div>
+              <div class="detail-item">
+                <label>금융채 1년물</label>
+                <span id="detailFinancialBond1Y">-</span>
+              </div>
+              <div class="detail-item">
+                <label>신규코픽스</label>
+                <span id="detailNewCofix">-</span>
+              </div>
+              <div class="detail-item">
+                <label>신잔액코픽스</label>
+                <span id="detailNewBalanceCofix">-</span>
+              </div>
+              <div class="detail-item">
+                <label>중기채</label>
+                <span id="detailMediumTermBond">-</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 우대금리 세부항목 섹션 -->
+          <div class="detail-section">
+            <h4>우대금리 세부항목</h4>
+            <div class="detail-grid">
+              <div class="detail-item">
+                <label>신규고객 우대</label>
+                <span id="detailNewCustomerDiscount">-</span>
+              </div>
+              <div class="detail-item">
+                <label>직장인 우대</label>
+                <span id="detailEmployeeDiscount">-</span>
+              </div>
+              <div class="detail-item">
+                <label>자산우량고객 우대</label>
+                <span id="detailAssetDiscount">-</span>
+              </div>
+              <div class="detail-item">
+                <label>지역우대</label>
+                <span id="detailRegionDiscount">-</span>
+              </div>
+              <div class="detail-item">
+                <label>온라인 신청 우대</label>
+                <span id="detailOnlineDiscount">-</span>
+              </div>
+              <div class="detail-item">
+                <label>자동이체 우대</label>
+                <span id="detailAutoTransferDiscount">-</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 상품별 규칙 섹션 -->
+          <div class="detail-section">
+            <h4>상품별 규칙</h4>
+            <div id="detailProductRules" class="product-rules-detail">
+              <!-- 상품별 규칙이 동적으로 생성됩니다 -->
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="editBankFromDetail" class="primary">편집</button>
+        <button id="closeBankDetail" class="secondary">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 구/군 설정 모달 -->
+  <div id="districtModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="districtModalTitle">구/군/동 설정</h3>
+        <button id="closeDistrictModal" class="close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="district-settings">
+          <div class="district-header">
+            <h4 id="districtRegionName">서울특별시</h4>
+            <div class="district-template">
+              <label>
+                <input type="checkbox" id="districtTemplateRegulated" />
+                전체 규제지역 적용
+              </label>
+              <label>
+                <input type="checkbox" id="districtTemplateLandPermit" />
+                전체 토지거래허가구역 적용
+              </label>
+            </div>
+          </div>
+          
+          <div class="district-list" id="districtList">
+            <!-- 구/군 목록이 여기에 동적으로 생성됩니다 -->
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="saveDistricts" class="primary">저장</button>
+        <button id="cancelDistricts" class="secondary">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 시/군 설정 모달 -->
+  <div id="cityModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="cityModalTitle">시/군/구 설정</h3>
+        <button id="closeCityModal" class="close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="city-settings">
+          <div class="city-header">
+            <h4 id="cityRegionName">경기도</h4>
+            <div class="city-template">
+              <label>
+                <input type="checkbox" id="cityTemplateRegulated" />
+                전체 규제지역 적용
+              </label>
+              <label>
+                <input type="checkbox" id="cityTemplateLandPermit" />
+                전체 토지거래허가구역 적용
+              </label>
+            </div>
+          </div>
+          
+          <div class="city-list" id="cityList">
+            <!-- 시/군 목록이 여기에 동적으로 생성됩니다 -->
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="saveCities" class="primary">저장</button>
+        <button id="cancelCities" class="secondary">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 고객 상세 정보 모달 -->
+  <div id="customerDetailModal" class="modal hidden">
+    <div class="modal-content customer-detail-modal">
+      <div class="modal-header">
+        <h3 id="customerDetailTitle">고객 상세 정보</h3>
+        <button id="closeCustomerDetailModal" class="close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="customer-detail-content">
+          <!-- 기본 정보 섹션 -->
+          <div class="detail-section">
+            <h4>기본 정보</h4>
+            <div class="detail-grid">
+              <div class="detail-item">
+                <label>고객명</label>
+                <span id="detailCustomerName">-</span>
+              </div>
+              <div class="detail-item">
+                <label>연락처</label>
+                <span id="detailCustomerPhone">-</span>
+              </div>
+              <div class="detail-item">
+                <label>이메일</label>
+                <span id="detailCustomerEmail">-</span>
+              </div>
+              <div class="detail-item">
+                <label>주민등록번호</label>
+                <span id="detailCustomerSsn">-</span>
+              </div>
+              <div class="detail-item">
+                <label>주소</label>
+                <span id="detailCustomerAddress">-</span>
+              </div>
+              <div class="detail-item">
+                <label>직업</label>
+                <span id="detailCustomerJob">-</span>
+              </div>
+              <div class="detail-item">
+                <label>소득</label>
+                <span id="detailCustomerIncome">-</span>
+              </div>
+              <div class="detail-item">
+                <label>가입일</label>
+                <span id="detailCustomerJoinDate">-</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 대출 정보 섹션 -->
+          <div class="detail-section">
+            <h4>대출 정보</h4>
+            <div class="detail-grid">
+              <div class="detail-item">
+                <label>대출금액</label>
+                <span id="detailLoanAmount">-</span>
+              </div>
+              <div class="detail-item">
+                <label>집행일</label>
+                <span id="detailLoanDate">-</span>
+              </div>
+              <div class="detail-item">
+                <label>금리</label>
+                <span id="detailLoanRate">-</span>
+              </div>
+              <div class="detail-item">
+                <label>대출기간</label>
+                <span id="detailLoanPeriod">-</span>
+              </div>
+              <div class="detail-item">
+                <label>상환방식</label>
+                <span id="detailRepaymentType">-</span>
+              </div>
+              <div class="detail-item">
+                <label>월상환액</label>
+                <span id="detailMonthlyPayment">-</span>
+              </div>
+              <div class="detail-item">
+                <label>대출상품</label>
+                <span id="detailLoanProduct">-</span>
+              </div>
+              <div class="detail-item">
+                <label>담보물</label>
+                <span id="detailCollateral">-</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 심사 정보 섹션 -->
+          <div class="detail-section">
+            <h4>심사 정보</h4>
+            <div class="detail-grid">
+              <div class="detail-item">
+                <label>신청일</label>
+                <span id="detailApplicationDate">-</span>
+              </div>
+              <div class="detail-item">
+                <label>심사상태</label>
+                <span id="detailReviewStatus">-</span>
+              </div>
+              <div class="detail-item">
+                <label>심사자</label>
+                <span id="detailReviewer">-</span>
+              </div>
+              <div class="detail-item">
+                <label>승인일</label>
+                <span id="detailApprovalDate">-</span>
+              </div>
+              <div class="detail-item">
+                <label>DTI 비율</label>
+                <span id="detailDtiRatio">-</span>
+              </div>
+              <div class="detail-item">
+                <label>DSR 비율</label>
+                <span id="detailDsrRatio">-</span>
+              </div>
+              <div class="detail-item">
+                <label>신용등급</label>
+                <span id="detailCreditRating">-</span>
+              </div>
+              <div class="detail-item">
+                <label>담보평가액</label>
+                <span id="detailCollateralValue">-</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 상환 이력 섹션 -->
+          <div class="detail-section">
+            <h4>상환 이력</h4>
+            <div class="repayment-history" id="repaymentHistory">
+              <div class="history-item">
+                <span class="history-date">2025-01-15</span>
+                <span class="history-amount">1,200,000원</span>
+                <span class="history-status">정상</span>
+              </div>
+              <div class="history-item">
+                <span class="history-date">2024-12-15</span>
+                <span class="history-amount">1,200,000원</span>
+                <span class="history-status">정상</span>
+              </div>
+              <div class="history-item">
+                <span class="history-date">2024-11-15</span>
+                <span class="history-amount">1,200,000원</span>
+                <span class="history-status">정상</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 메모 섹션 -->
+          <div class="detail-section">
+            <h4>메모</h4>
+            <div class="memo-content" id="customerMemo">
+              <p>고객 특이사항이나 추가 정보가 여기에 표시됩니다.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="editCustomerFromDetail" class="primary">편집</button>
+        <button id="printCustomerInfo" class="secondary">인쇄</button>
+        <button id="closeCustomerDetail" class="secondary">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 고객 추가/편집 모달 -->
+  <div id="customerModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="customerModalTitle">새 고객 추가</h3>
+        <button id="closeCustomerModal" class="close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="customerForm">
+          <div class="form-group">
+            <label>고객명</label>
+            <input type="text" id="customerName" required />
+          </div>
+          <div class="form-group">
+            <label>연락처</label>
+            <input type="tel" id="customerPhone" required />
+          </div>
+          <div class="form-group">
+            <label>이메일</label>
+            <input type="email" id="customerEmail" />
+          </div>
+          <div class="form-group">
+            <label>주민등록번호</label>
+            <input type="text" id="customerSsn" placeholder="000000-0000000" />
+          </div>
+          <div class="form-group">
+            <label>주소</label>
+            <input type="text" id="customerAddress" />
+          </div>
+          <div class="form-group">
+            <label>직업</label>
+            <input type="text" id="customerJob" />
+          </div>
+          <div class="form-group">
+            <label>연소득</label>
+            <input type="number" id="customerIncome" placeholder="만원 단위" />
+          </div>
+          
+          <div class="loan-info-section">
+            <h4>대출 정보</h4>
+            <div class="form-group">
+              <label>대출금액</label>
+              <input type="number" id="loanAmount" placeholder="만원 단위" />
+            </div>
+            <div class="form-group">
+              <label>대출상품</label>
+              <select id="loanProduct">
+                <option value="">선택하세요</option>
+                <option value="mortgage">주택담보대출</option>
+                <option value="jeonse">전세대출</option>
+                <option value="refinance">대환대출</option>
+                <option value="business">사업자대출</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>대출기간</label>
+              <select id="loanPeriod">
+                <option value="">선택하세요</option>
+                <option value="10">10년</option>
+                <option value="15">15년</option>
+                <option value="20">20년</option>
+                <option value="25">25년</option>
+                <option value="30">30년</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>상환방식</label>
+              <select id="repaymentType">
+                <option value="">선택하세요</option>
+                <option value="equal">원리금균등</option>
+                <option value="principal">원금균등</option>
+                <option value="interest">원금만기일시</option>
+              </select>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button id="saveCustomer" class="primary">저장</button>
+        <button id="cancelCustomer" class="secondary">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./admin.js"></script>
+</body>
+</html>

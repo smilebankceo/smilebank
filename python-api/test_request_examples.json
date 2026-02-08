@@ -1,0 +1,71 @@
+{
+  "테스트 예시 1: ChatGPT 상담만 (계산 없음)": {
+    "messages": [
+      {
+        "role": "user",
+        "content": "안녕하세요, 대출 상담을 받고 싶습니다."
+      }
+    ],
+    "calc_params": null
+  },
+  
+  "테스트 예시 2: 계산 + ChatGPT 상담": {
+    "messages": [
+      {
+        "role": "user",
+        "content": "전세 4억, 금리 3.5%, 30년이면 월 얼마야?"
+      }
+    ],
+    "calc_params": {
+      "product_type": "jeonse",
+      "principal": 400000000,
+      "annual_rate": 3.5,
+      "years": 30,
+      "repayment_type": "amortized"
+    }
+  },
+  
+  "테스트 예시 3: 주담대 계산 + 상담": {
+    "messages": [
+      {
+        "role": "user",
+        "content": "주담대 5억, 금리 3.5%, 30년 원리금균등이면 월 납입금이 얼마인가요?"
+      }
+    ],
+    "calc_params": {
+      "product_type": "mortgage",
+      "principal": 500000000,
+      "annual_rate": 3.5,
+      "years": 30,
+      "repayment_type": "amortized"
+    }
+  }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

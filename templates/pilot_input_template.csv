@@ -1,0 +1,2 @@
+name,birthDate,residency,jobType,income,incomeBase,housingCount,hasCorporation,realEstate.type,realEstate.address,realEstate.valuation,realEstate.valuationSource,liability.purpose,liability.principal,liability.interestRate,liability.rateType,liability.startDate,liability.maturityDate,insurance.life,insurance.cancer,insurance.brain,insurance.heart,insurance.indemnity
+홍길동,1980-01-01,서울,employee,120000000,preTax,1,false,apartment,서울시 강남구 역삼동 123,900000000,kb,purchase,200000000,0.04,fixed,2024-01-01,2034-01-01,300000000,20000000,10000000,10000000,true

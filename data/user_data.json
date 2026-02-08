@@ -1,0 +1,15 @@
+{
+  "demo": {
+    "userId": "demo",
+    "profile": {
+      "jobType": "employee",
+      "startDate": "2025-11-17",
+      "income": 100000000
+    },
+    "name": "김수현",
+    "phone": "01025554659",
+    "email": "mr.kimsoohyun@gmail.com",
+    "rrn": "7307061095317",
+    "lastUpdated": "2025-11-17T14:34:00.891Z"
+  }
+}

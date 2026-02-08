@@ -1,0 +1,22 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Liabilities",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "lender": { "type": "string" },
+      "purpose": { "type": "string", "enum": ["purchase", "living", "jeonse"] },
+      "principal": { "type": "number", "minimum": 0 },
+      "interestRate": { "type": "number", "minimum": 0 },
+      "rateType": { "type": "string", "enum": ["fixed", "variable"] },
+      "startDate": { "type": "string", "format": "date" },
+      "maturityDate": { "type": "string", "format": "date" },
+      "repaymentType": { "type": "string", "enum": ["principal_interest", "interest_only"] },
+      "prepaymentPenalty": { "type": "number", "minimum": 0 },
+      "dsrIncluded": { "type": "boolean" },
+      "jeonseProvider": { "type": "string", "enum": ["hf", "hug", "sgi", "none"], "default": "none" }
+    },
+    "required": ["purpose", "principal", "interestRate", "startDate", "maturityDate"]
+  }
+}

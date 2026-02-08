@@ -1,0 +1,25 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Profile",
+  "type": "object",
+  "properties": {
+    "name": { "type": "string" },
+    "birthDate": { "type": "string", "format": "date" },
+    "residency": { "type": "string" },
+    "householdHead": { "type": "boolean" },
+    "family": {
+      "type": "object",
+      "properties": {
+        "spouse": { "type": "boolean" },
+        "childrenCount": { "type": "integer", "minimum": 0 }
+      },
+      "required": ["spouse", "childrenCount"]
+    },
+    "jobType": { "type": "string", "enum": ["employee", "business", "special"] },
+    "income": { "type": "number", "minimum": 0 },
+    "incomeBase": { "type": "string", "enum": ["preTax", "afterTax"] },
+    "housingCount": { "type": "integer", "minimum": 0 },
+    "hasCorporation": { "type": "boolean" }
+  },
+  "required": ["name", "birthDate", "jobType", "incomeBase"]
+}

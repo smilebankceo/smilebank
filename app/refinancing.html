@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>대환 손익분기 - SmileBank</title>
+  <link rel="stylesheet" href="/app/styles.css" />
+  <link rel="stylesheet" href="/app/refinancing.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="logo">SMILEBANK 대환 손익분기</div>
+    <div class="header-actions">
+      <a href="/calculator" class="admin-btn">계산기</a>
+      <a href="/app/index.html" class="admin-btn">메인</a>
+    </div>
+  </header>
+
+  <main class="refi-container">
+    <section class="card">
+      <h2>검토 저장/불러오기</h2>
+      <div class="row">
+        <label>검토 ID<input id="reviewId" placeholder="예: review_001" /></label>
+        <button id="loadReview" type="button" class="secondary">불러오기</button>
+        <button id="saveReview" type="button" class="primary">저장</button>
+        <span id="reviewStatus" class="muted"></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>***님 대출 정보</h2>
+      <div class="grid2">
+        <label>대출종류
+          <select id="loanType">
+            <option value="MORTGAGE">주담대</option>
+            <option value="JEONSE">전세대출</option>
+            <option value="BUSINESS">기업대출</option>
+          </select>
+        </label>
+        <div></div>
+      </div>
+      <div class="grid2">
+        <label>금융사<input id="loanLender" placeholder="예: A은행" /></label>
+        <label>지점<input id="loanBranch" placeholder="예: OO지점" /></label>
+      </div>
+      <div class="grid2">
+        <label>금리유형
+          <select id="rateType">
+            <option value="FIXED">고정</option>
+            <option value="MIXED">혼합</option>
+            <option value="VARIABLE">변동</option>
+          </select>
+        </label>
+        <label>변동주기
+          <select id="rateResetCycle">
+            <option value="3">3개월</option>
+            <option value="6">6개월</option>
+            <option value="12">12개월</option>
+            <option value="36">3년</option>
+            <option value="60">5년</option>
+          </select>
+        </label>
+      </div>
+      <div class="grid2">
+        <label>대출 시작일<input id="startDate" type="date" /></label>
+        <label>대출기간
+          <select id="loanTermYears">
+            <option value="12">1년</option>
+            <option value="24">2년</option>
+            <option value="36">3년</option>
+            <option value="60">5년</option>
+            <option value="120">10년</option>
+            <option value="240">20년</option>
+            <option value="360" selected>30년</option>
+            <option value="480">40년</option>
+            <option value="600">50년</option>
+          </select>
+        </label>
+      </div>
+      <div class="grid2">
+        <label>만기일<input id="maturityDate" type="date" /></label>
+        <label>기준일(asOf)<input id="asOfDate" type="date" /></label>
+      </div>
+      <div class="grid2">
+        <label>대출금액(원)<input id="originationAmount" type="number" min="0" step="1" /></label>
+        <label>현재잔액(원)<input id="balance" type="number" min="0" step="1" /></label>
+      </div>
+      <div class="grid2">
+        <label>상환방식
+          <select id="repaymentTypeOld">
+            <option value="AMORT_EQUAL_PAYMENT">원리금균등</option>
+            <option value="AMORT_EQUAL_PRINCIPAL">원금균등</option>
+            <option value="AMORT_BULLET">만기일시</option>
+          </select>
+        </label>
+        <label>MCI 가입여부
+          <select id="mciEnrolled">
+            <option value="false">미가입</option>
+            <option value="true">가입</option>
+          </select>
+        </label>
+      </div>
+      <div class="grid2">
+        <label>중도상환수수료율(%)<input id="ercBaseRate" type="number" min="0" step="0.01" value="1.2" /></label>
+        <label>면제옵션
+          <select id="ercExemption">
+            <option value="NONE">없음</option>
+            <option value="ORIGINATION_10">신청금의 10%</option>
+            <option value="BALANCE_10">현잔액의 10%</option>
+          </select>
+        </label>
+      </div>
+      <div class="grid2">
+        <label>KB시세(현재, 원)<input id="kbPriceNow" type="number" min="0" step="1" /></label>
+        <label>적용 LTV(%)<input id="ltvLimit" type="number" min="0" step="0.1" /></label>
+      </div>
+      <div class="grid2">
+        <label>잔여개월수<input id="remainingMonths" type="number" min="1" step="1" readonly /></label>
+        <div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>기표정보</h2>
+      <div class="grid2">
+        <label>기준금리
+          <select id="baseRateTypeOrig">
+            <option value="금융채5년물">금융채5년물</option>
+            <option value="신규코픽스">신규코픽스</option>
+            <option value="잔액코픽스">잔액코픽스</option>
+            <option value="신잔액코픽스">신잔액코픽스</option>
+            <option value="MOR">MOR</option>
+            <option value="금융채6개월물">금융채6개월물</option>
+          </select>
+        </label>
+        <label>기표 금리(%)<input id="annualRateOld" type="number" min="0" step="0.01" /></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>현재기준</h2>
+      <div class="grid2">
+        <label>기준금리
+          <select id="baseRateTypeNow">
+            <option value="금융채5년물">금융채5년물</option>
+            <option value="신규코픽스">신규코픽스</option>
+            <option value="잔액코픽스">잔액코픽스</option>
+            <option value="신잔액코픽스">신잔액코픽스</option>
+            <option value="MOR">MOR</option>
+            <option value="금융채6개월물">금융채6개월물</option>
+          </select>
+        </label>
+        <label>예상금리(%)<input id="expectedRateNew" type="number" min="0" step="0.01" /></label>
+      </div>
+      <div class="grid2">
+        <label>KB시세(신청 당시, 원)<input id="kbPriceOrig" type="number" min="0" step="1" /></label>
+        <div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>대환 후보</h2>
+      <div class="row">
+        <button id="addScenario" type="button" class="secondary">+ 후보 추가</button>
+      </div>
+      <div class="grid2">
+        <label>비교 기간(개월)<input id="horizonMonths" type="number" min="1" step="1" value="60" /></label>
+      </div>
+      <div id="scenarioList" class="scenario-list"></div>
+      <p class="muted">인지세/채권할인료/말소비는 계산에서 제외(안내 항목만 표시)</p>
+    </section>
+
+    <section class="card">
+      <h2>검토결과</h2>
+      <div class="row">
+        <button id="runCompare" type="button" class="primary">비교 계산</button>
+        <span id="compareStatus" class="muted"></span>
+      </div>
+      <div id="results"></div>
+    </section>
+  </main>
+
+  <script src="/app/refinancing.js"></script>
+</body>
+</html>

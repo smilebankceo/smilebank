@@ -1,0 +1,901 @@
+version: '1.0'
+updated_at: '2026-01-19'
+scope_note: '아파트 주담대(선순위, 가계) 전용. KB시세/전세대출과 무관'
+
+benefit_catalog:
+  salary_transfer:
+    label: '급여이체'
+  card_performance:
+    label: '카드 실적'
+  auto_transfer:
+    label: '자동이체'
+  deposit_savings:
+    label: '예·적금 가입'
+  mobile_app:
+    label: '모바일뱅킹/앱 가입'
+
+products:
+  - product_id: kb_mortgage_apt_first_home
+    bank_code: kb
+    bank_name: '국민은행'
+    product_name: 'KB 아파트 주담대(선순위)'
+    target:
+      collateral: apartment
+      priority: first
+      borrower_type: household
+    effective_from: '2025-01-01'
+    effective_to: null
+    active: true
+    rules:
+      - rule_id: HOUSE_CNT_1
+        title: '주택수 제한'
+        human_text: '무주택 또는 1주택자만 가능'
+        logic:
+          "<=": [ { "var": "house_count" }, 1 ]
+        fail_message: '주택 보유 수 기준 초과'
+        severity: required
+      - rule_id: CREDIT_MIN_650
+        title: '신용점수 하한'
+        human_text: '신용점수 650점 이상'
+        logic:
+          ">=": [ { "var": "credit_score" }, 650 ]
+        fail_message: '신용점수 기준 미달'
+        severity: required
+      - rule_id: DSR_CAP_40
+        title: 'DSR 상한'
+        human_text: 'DSR 40% 이하'
+        logic:
+          "<=": [ { "var": "dsr" }, 40 ]
+        fail_message: 'DSR 기준 초과'
+        severity: required
+      - rule_id: LTV_CAP_70
+        title: 'LTV 상한'
+        human_text: 'LTV 70% 이하'
+        logic:
+          "<=": [ { "var": "ltv" }, 70 ]
+        fail_message: 'LTV 기준 초과'
+        severity: required
+      - rule_id: PURPOSE_LIMIT
+        title: '거래 목적 제한'
+        human_text: '매수/대환/생활안정 목적만 가능'
+        logic:
+          "in": [ { "var": "loan_purpose" }, [ "purchase", "refinance", "stability" ] ]
+        fail_message: '거래 목적 불가'
+        severity: required
+    rate:
+      base_rate:
+        benchmark: 'COFIX'
+        spread_min: 1.8
+        spread_max: 2.4
+      benefits:
+        max_discount: 0.7
+        items:
+          - name: '급여이체'
+            discount: 0.3
+            condition_text: '월 50만원 이상 급여이체'
+            required_input: salary_transfer
+            stackable: true
+          - name: '카드 실적'
+            discount: 0.2
+            condition_text: '월 30만원 이상 카드 이용'
+            required_input: card_performance
+            stackable: true
+          - name: '자동이체'
+            discount: 0.1
+            condition_text: '공과금 자동이체'
+            required_input: auto_transfer
+            stackable: true
+          - name: '예·적금 가입'
+            discount: 0.1
+            condition_text: '예·적금 가입'
+            required_input: deposit_savings
+            stackable: true
+          - name: '모바일뱅킹/앱 가입'
+            discount: 0.1
+            condition_text: '모바일뱅킹 가입'
+            required_input: mobile_app
+            stackable: true
+    prepayment:
+      period_years: 3
+      rates:
+        - year: 1
+          fee: 1.2
+        - year: 2
+          fee: 0.8
+        - year: 3
+          fee: 0.4
+      exemptions:
+        - 'refinance'
+        - 'maturity_3m'
+        - 'event'
+
+  - product_id: sh_mortgage_apt_first_home
+    bank_code: sh
+    bank_name: '신한은행'
+    product_name: '신한 아파트 주담대(선순위)'
+    target:
+      collateral: apartment
+      priority: first
+      borrower_type: household
+    effective_from: '2025-01-01'
+    effective_to: null
+    active: true
+    rules:
+      - rule_id: HOUSE_CNT_1
+        title: '주택수 제한'
+        human_text: '무주택 또는 1주택자만 가능'
+        logic:
+          "<=": [ { "var": "house_count" }, 1 ]
+        fail_message: '주택 보유 수 기준 초과'
+        severity: required
+      - rule_id: CREDIT_MIN_670
+        title: '신용점수 하한'
+        human_text: '신용점수 670점 이상'
+        logic:
+          ">=": [ { "var": "credit_score" }, 670 ]
+        fail_message: '신용점수 기준 미달'
+        severity: required
+      - rule_id: DSR_CAP_40
+        title: 'DSR 상한'
+        human_text: 'DSR 40% 이하'
+        logic:
+          "<=": [ { "var": "dsr" }, 40 ]
+        fail_message: 'DSR 기준 초과'
+        severity: required
+      - rule_id: LTV_CAP_70
+        title: 'LTV 70% 이하'
+        human_text: 'LTV 70% 이하'
+        logic:
+          "<=": [ { "var": "ltv" }, 70 ]
+        fail_message: 'LTV 기준 초과'
+        severity: required
+      - rule_id: PURPOSE_LIMIT
+        title: '거래 목적 제한'
+        human_text: '매수/대환/생활안정 목적만 가능'
+        logic:
+          "in": [ { "var": "loan_purpose" }, [ "purchase", "refinance", "stability" ] ]
+        fail_message: '거래 목적 불가'
+        severity: required
+    rate:
+      base_rate:
+        benchmark: '금융채 5년'
+        spread_min: 1.9
+        spread_max: 2.5
+      benefits:
+        max_discount: 0.8
+        items:
+          - name: '급여이체'
+            discount: 0.3
+            condition_text: '급여이체 실적'
+            required_input: salary_transfer
+            stackable: true
+          - name: '카드 실적'
+            discount: 0.2
+            condition_text: '카드 이용 실적'
+            required_input: card_performance
+            stackable: true
+          - name: '자동이체'
+            discount: 0.1
+            condition_text: '공과금 자동이체'
+            required_input: auto_transfer
+            stackable: true
+          - name: '예·적금 가입'
+            discount: 0.1
+            condition_text: '예·적금 가입'
+            required_input: deposit_savings
+            stackable: true
+          - name: '모바일뱅킹/앱 가입'
+            discount: 0.1
+            condition_text: '모바일뱅킹 가입'
+            required_input: mobile_app
+            stackable: true
+    prepayment:
+      period_years: 3
+      rates:
+        - year: 1
+          fee: 1.2
+        - year: 2
+          fee: 0.8
+        - year: 3
+          fee: 0.4
+      exemptions:
+        - 'refinance'
+        - 'maturity_3m'
+        - 'event'
+
+  - product_id: wr_mortgage_apt_first_home
+    bank_code: wr
+    bank_name: '우리은행'
+    product_name: '우리 아파트 주담대(선순위)'
+    target:
+      collateral: apartment
+      priority: first
+      borrower_type: household
+    effective_from: '2025-01-01'
+    effective_to: null
+    active: true
+    rules:
+      - rule_id: HOUSE_CNT_1
+        title: '주택수 제한'
+        human_text: '무주택 또는 1주택자만 가능'
+        logic:
+          "<=": [ { "var": "house_count" }, 1 ]
+        fail_message: '주택 보유 수 기준 초과'
+        severity: required
+      - rule_id: CREDIT_MIN_660
+        title: '신용점수 하한'
+        human_text: '신용점수 660점 이상'
+        logic:
+          ">=": [ { "var": "credit_score" }, 660 ]
+        fail_message: '신용점수 기준 미달'
+        severity: required
+      - rule_id: DSR_CAP_40
+        title: 'DSR 상한'
+        human_text: 'DSR 40% 이하'
+        logic:
+          "<=": [ { "var": "dsr" }, 40 ]
+        fail_message: 'DSR 기준 초과'
+        severity: required
+      - rule_id: LTV_CAP_70
+        title: 'LTV 상한'
+        human_text: 'LTV 70% 이하'
+        logic:
+          "<=": [ { "var": "ltv" }, 70 ]
+        fail_message: 'LTV 기준 초과'
+        severity: required
+      - rule_id: PURPOSE_LIMIT
+        title: '거래 목적 제한'
+        human_text: '매수/대환/생활안정 목적만 가능'
+        logic:
+          "in": [ { "var": "loan_purpose" }, [ "purchase", "refinance", "stability" ] ]
+        fail_message: '거래 목적 불가'
+        severity: required
+    rate:
+      base_rate:
+        benchmark: 'COFIX'
+        spread_min: 2.0
+        spread_max: 2.6
+      benefits:
+        max_discount: 0.8
+        items:
+          - name: '급여이체'
+            discount: 0.3
+            condition_text: '급여이체 실적'
+            required_input: salary_transfer
+            stackable: true
+          - name: '카드 실적'
+            discount: 0.2
+            condition_text: '카드 이용 실적'
+            required_input: card_performance
+            stackable: true
+          - name: '자동이체'
+            discount: 0.1
+            condition_text: '공과금 자동이체'
+            required_input: auto_transfer
+            stackable: true
+          - name: '예·적금 가입'
+            discount: 0.1
+            condition_text: '예·적금 가입'
+            required_input: deposit_savings
+            stackable: true
+          - name: '모바일뱅킹/앱 가입'
+            discount: 0.1
+            condition_text: '모바일뱅킹 가입'
+            required_input: mobile_app
+            stackable: true
+    prepayment:
+      period_years: 3
+      rates:
+        - year: 1
+          fee: 1.2
+        - year: 2
+          fee: 0.8
+        - year: 3
+          fee: 0.4
+      exemptions:
+        - 'refinance'
+        - 'maturity_3m'
+        - 'event'
+
+  - product_id: hn_mortgage_apt_first_home
+    bank_code: hn
+    bank_name: '하나은행'
+    product_name: '하나 아파트 주담대(선순위)'
+    target:
+      collateral: apartment
+      priority: first
+      borrower_type: household
+    effective_from: '2025-01-01'
+    effective_to: null
+    active: true
+    rules:
+      - rule_id: HOUSE_CNT_1
+        title: '주택수 제한'
+        human_text: '무주택 또는 1주택자만 가능'
+        logic:
+          "<=": [ { "var": "house_count" }, 1 ]
+        fail_message: '주택 보유 수 기준 초과'
+        severity: required
+      - rule_id: CREDIT_MIN_660
+        title: '신용점수 하한'
+        human_text: '신용점수 660점 이상'
+        logic:
+          ">=": [ { "var": "credit_score" }, 660 ]
+        fail_message: '신용점수 기준 미달'
+        severity: required
+      - rule_id: DSR_CAP_40
+        title: 'DSR 상한'
+        human_text: 'DSR 40% 이하'
+        logic:
+          "<=": [ { "var": "dsr" }, 40 ]
+        fail_message: 'DSR 기준 초과'
+        severity: required
+      - rule_id: LTV_CAP_70
+        title: 'LTV 상한'
+        human_text: 'LTV 70% 이하'
+        logic:
+          "<=": [ { "var": "ltv" }, 70 ]
+        fail_message: 'LTV 기준 초과'
+        severity: required
+      - rule_id: PURPOSE_LIMIT
+        title: '거래 목적 제한'
+        human_text: '매수/대환/생활안정 목적만 가능'
+        logic:
+          "in": [ { "var": "loan_purpose" }, [ "purchase", "refinance", "stability" ] ]
+        fail_message: '거래 목적 불가'
+        severity: required
+    rate:
+      base_rate:
+        benchmark: '금융채 5년'
+        spread_min: 1.9
+        spread_max: 2.6
+      benefits:
+        max_discount: 0.8
+        items:
+          - name: '급여이체'
+            discount: 0.3
+            condition_text: '급여이체 실적'
+            required_input: salary_transfer
+            stackable: true
+          - name: '카드 실적'
+            discount: 0.2
+            condition_text: '카드 이용 실적'
+            required_input: card_performance
+            stackable: true
+          - name: '자동이체'
+            discount: 0.1
+            condition_text: '공과금 자동이체'
+            required_input: auto_transfer
+            stackable: true
+          - name: '예·적금 가입'
+            discount: 0.1
+            condition_text: '예·적금 가입'
+            required_input: deposit_savings
+            stackable: true
+          - name: '모바일뱅킹/앱 가입'
+            discount: 0.1
+            condition_text: '모바일뱅킹 가입'
+            required_input: mobile_app
+            stackable: true
+    prepayment:
+      period_years: 3
+      rates:
+        - year: 1
+          fee: 1.2
+        - year: 2
+          fee: 0.8
+        - year: 3
+          fee: 0.4
+      exemptions:
+        - 'refinance'
+        - 'maturity_3m'
+        - 'event'
+
+  - product_id: ct_mortgage_apt_first_home
+    bank_code: ct
+    bank_name: '기업은행'
+    product_name: '기업 아파트 주담대(선순위)'
+    target:
+      collateral: apartment
+      priority: first
+      borrower_type: household
+    effective_from: '2025-01-01'
+    effective_to: null
+    active: true
+    rules:
+      - rule_id: HOUSE_CNT_1
+        title: '주택수 제한'
+        human_text: '무주택 또는 1주택자만 가능'
+        logic:
+          "<=": [ { "var": "house_count" }, 1 ]
+        fail_message: '주택 보유 수 기준 초과'
+        severity: required
+      - rule_id: CREDIT_MIN_650
+        title: '신용점수 하한'
+        human_text: '신용점수 650점 이상'
+        logic:
+          ">=": [ { "var": "credit_score" }, 650 ]
+        fail_message: '신용점수 기준 미달'
+        severity: required
+      - rule_id: DSR_CAP_40
+        title: 'DSR 상한'
+        human_text: 'DSR 40% 이하'
+        logic:
+          "<=": [ { "var": "dsr" }, 40 ]
+        fail_message: 'DSR 기준 초과'
+        severity: required
+      - rule_id: LTV_CAP_70
+        title: 'LTV 상한'
+        human_text: 'LTV 70% 이하'
+        logic:
+          "<=": [ { "var": "ltv" }, 70 ]
+        fail_message: 'LTV 기준 초과'
+        severity: required
+      - rule_id: PURPOSE_LIMIT
+        title: '거래 목적 제한'
+        human_text: '매수/대환/생활안정 목적만 가능'
+        logic:
+          "in": [ { "var": "loan_purpose" }, [ "purchase", "refinance", "stability" ] ]
+        fail_message: '거래 목적 불가'
+        severity: required
+    rate:
+      base_rate:
+        benchmark: 'COFIX'
+        spread_min: 2.1
+        spread_max: 2.7
+      benefits:
+        max_discount: 0.8
+        items:
+          - name: '급여이체'
+            discount: 0.3
+            condition_text: '급여이체 실적'
+            required_input: salary_transfer
+            stackable: true
+          - name: '카드 실적'
+            discount: 0.2
+            condition_text: '카드 이용 실적'
+            required_input: card_performance
+            stackable: true
+          - name: '자동이체'
+            discount: 0.1
+            condition_text: '공과금 자동이체'
+            required_input: auto_transfer
+            stackable: true
+          - name: '예·적금 가입'
+            discount: 0.1
+            condition_text: '예·적금 가입'
+            required_input: deposit_savings
+            stackable: true
+          - name: '모바일뱅킹/앱 가입'
+            discount: 0.1
+            condition_text: '모바일뱅킹 가입'
+            required_input: mobile_app
+            stackable: true
+    prepayment:
+      period_years: 3
+      rates:
+        - year: 1
+          fee: 1.2
+        - year: 2
+          fee: 0.8
+        - year: 3
+          fee: 0.4
+      exemptions:
+        - 'refinance'
+        - 'maturity_3m'
+        - 'event'
+
+  - product_id: sb_sample_1_mortgage_apt_first_home
+    bank_code: sb1
+    bank_name: '샘플저축은행A'
+    product_name: '샘플저축 아파트 주담대'
+    target:
+      collateral: apartment
+      priority: first
+      borrower_type: household
+    effective_from: '2025-01-01'
+    effective_to: null
+    active: true
+    rules:
+      - rule_id: HOUSE_CNT_2
+        title: '주택수 제한'
+        human_text: '무주택 또는 2주택 이하'
+        logic:
+          "<=": [ { "var": "house_count" }, 2 ]
+        fail_message: '주택 보유 수 기준 초과'
+        severity: required
+      - rule_id: CREDIT_MIN_630
+        title: '신용점수 하한'
+        human_text: '신용점수 630점 이상'
+        logic:
+          ">=": [ { "var": "credit_score" }, 630 ]
+        fail_message: '신용점수 기준 미달'
+        severity: required
+      - rule_id: DSR_CAP_50
+        title: 'DSR 상한'
+        human_text: 'DSR 50% 이하'
+        logic:
+          "<=": [ { "var": "dsr" }, 50 ]
+        fail_message: 'DSR 기준 초과'
+        severity: required
+      - rule_id: LTV_CAP_60
+        title: 'LTV 상한'
+        human_text: 'LTV 60% 이하'
+        logic:
+          "<=": [ { "var": "ltv" }, 60 ]
+        fail_message: 'LTV 기준 초과'
+        severity: required
+      - rule_id: PURPOSE_LIMIT
+        title: '거래 목적 제한'
+        human_text: '매수/대환/생활안정 목적만 가능'
+        logic:
+          "in": [ { "var": "loan_purpose" }, [ "purchase", "refinance", "stability" ] ]
+        fail_message: '거래 목적 불가'
+        severity: required
+    rate:
+      base_rate:
+        benchmark: '저축은행 기준'
+        spread_min: 3.0
+        spread_max: 4.2
+      benefits:
+        max_discount: 0.4
+        items:
+          - name: '급여이체'
+            discount: 0.2
+            condition_text: '급여이체 실적'
+            required_input: salary_transfer
+            stackable: true
+          - name: '자동이체'
+            discount: 0.1
+            condition_text: '공과금 자동이체'
+            required_input: auto_transfer
+            stackable: true
+          - name: '모바일뱅킹/앱 가입'
+            discount: 0.1
+            condition_text: '모바일뱅킹 가입'
+            required_input: mobile_app
+            stackable: true
+    prepayment:
+      period_years: 3
+      rates:
+        - year: 1
+          fee: 1.5
+        - year: 2
+          fee: 1.0
+        - year: 3
+          fee: 0.5
+      exemptions:
+        - 'refinance'
+        - 'maturity_3m'
+
+  - product_id: sb_sample_2_mortgage_apt_first_home
+    bank_code: sb2
+    bank_name: '샘플저축은행B'
+    product_name: '샘플저축 B 아파트 주담대'
+    target:
+      collateral: apartment
+      priority: first
+      borrower_type: household
+    effective_from: '2025-01-01'
+    effective_to: null
+    active: true
+    rules:
+      - rule_id: HOUSE_CNT_2
+        title: '주택수 제한'
+        human_text: '무주택 또는 2주택 이하'
+        logic:
+          "<=": [ { "var": "house_count" }, 2 ]
+        fail_message: '주택 보유 수 기준 초과'
+        severity: required
+      - rule_id: CREDIT_MIN_620
+        title: '신용점수 하한'
+        human_text: '신용점수 620점 이상'
+        logic:
+          ">=": [ { "var": "credit_score" }, 620 ]
+        fail_message: '신용점수 기준 미달'
+        severity: required
+      - rule_id: DSR_CAP_50
+        title: 'DSR 상한'
+        human_text: 'DSR 50% 이하'
+        logic:
+          "<=": [ { "var": "dsr" }, 50 ]
+        fail_message: 'DSR 기준 초과'
+        severity: required
+      - rule_id: LTV_CAP_60
+        title: 'LTV 상한'
+        human_text: 'LTV 60% 이하'
+        logic:
+          "<=": [ { "var": "ltv" }, 60 ]
+        fail_message: 'LTV 기준 초과'
+        severity: required
+      - rule_id: PURPOSE_LIMIT
+        title: '거래 목적 제한'
+        human_text: '매수/대환/생활안정 목적만 가능'
+        logic:
+          "in": [ { "var": "loan_purpose" }, [ "purchase", "refinance", "stability" ] ]
+        fail_message: '거래 목적 불가'
+        severity: required
+    rate:
+      base_rate:
+        benchmark: '저축은행 기준'
+        spread_min: 3.1
+        spread_max: 4.4
+      benefits:
+        max_discount: 0.4
+        items:
+          - name: '급여이체'
+            discount: 0.2
+            condition_text: '급여이체 실적'
+            required_input: salary_transfer
+            stackable: true
+          - name: '자동이체'
+            discount: 0.1
+            condition_text: '공과금 자동이체'
+            required_input: auto_transfer
+            stackable: true
+          - name: '모바일뱅킹/앱 가입'
+            discount: 0.1
+            condition_text: '모바일뱅킹 가입'
+            required_input: mobile_app
+            stackable: true
+    prepayment:
+      period_years: 3
+      rates:
+        - year: 1
+          fee: 1.5
+        - year: 2
+          fee: 1.0
+        - year: 3
+          fee: 0.5
+      exemptions:
+        - 'refinance'
+        - 'maturity_3m'
+
+  - product_id: coop_sample_1_mortgage_apt_first_home
+    bank_code: coop1
+    bank_name: '샘플단위농협'
+    product_name: '단위농협 아파트 주담대'
+    target:
+      collateral: apartment
+      priority: first
+      borrower_type: household
+    effective_from: '2025-01-01'
+    effective_to: null
+    active: true
+    rules:
+      - rule_id: HOUSE_CNT_2
+        title: '주택수 제한'
+        human_text: '무주택 또는 2주택 이하'
+        logic:
+          "<=": [ { "var": "house_count" }, 2 ]
+        fail_message: '주택 보유 수 기준 초과'
+        severity: required
+      - rule_id: CREDIT_MIN_620
+        title: '신용점수 하한'
+        human_text: '신용점수 620점 이상'
+        logic:
+          ">=": [ { "var": "credit_score" }, 620 ]
+        fail_message: '신용점수 기준 미달'
+        severity: required
+      - rule_id: DSR_CAP_50
+        title: 'DSR 상한'
+        human_text: 'DSR 50% 이하'
+        logic:
+          "<=": [ { "var": "dsr" }, 50 ]
+        fail_message: 'DSR 기준 초과'
+        severity: required
+      - rule_id: LTV_CAP_60
+        title: 'LTV 상한'
+        human_text: 'LTV 60% 이하'
+        logic:
+          "<=": [ { "var": "ltv" }, 60 ]
+        fail_message: 'LTV 기준 초과'
+        severity: required
+      - rule_id: PURPOSE_LIMIT
+        title: '거래 목적 제한'
+        human_text: '매수/대환/생활안정 목적만 가능'
+        logic:
+          "in": [ { "var": "loan_purpose" }, [ "purchase", "refinance", "stability" ] ]
+        fail_message: '거래 목적 불가'
+        severity: required
+    rate:
+      base_rate:
+        benchmark: '조합 기준'
+        spread_min: 2.6
+        spread_max: 3.4
+      benefits:
+        max_discount: 0.4
+        items:
+          - name: '급여이체'
+            discount: 0.2
+            condition_text: '급여이체 실적'
+            required_input: salary_transfer
+            stackable: true
+          - name: '자동이체'
+            discount: 0.1
+            condition_text: '공과금 자동이체'
+            required_input: auto_transfer
+            stackable: true
+          - name: '모바일뱅킹/앱 가입'
+            discount: 0.1
+            condition_text: '모바일뱅킹 가입'
+            required_input: mobile_app
+            stackable: true
+    prepayment:
+      period_years: 3
+      rates:
+        - year: 1
+          fee: 1.2
+        - year: 2
+          fee: 0.8
+        - year: 3
+          fee: 0.4
+      exemptions:
+        - 'refinance'
+        - 'maturity_3m'
+
+  - product_id: coop_sample_2_mortgage_apt_first_home
+    bank_code: coop2
+    bank_name: '샘플신협'
+    product_name: '신협 아파트 주담대'
+    target:
+      collateral: apartment
+      priority: first
+      borrower_type: household
+    effective_from: '2025-01-01'
+    effective_to: null
+    active: true
+    rules:
+      - rule_id: HOUSE_CNT_2
+        title: '주택수 제한'
+        human_text: '무주택 또는 2주택 이하'
+        logic:
+          "<=": [ { "var": "house_count" }, 2 ]
+        fail_message: '주택 보유 수 기준 초과'
+        severity: required
+      - rule_id: CREDIT_MIN_620
+        title: '신용점수 하한'
+        human_text: '신용점수 620점 이상'
+        logic:
+          ">=": [ { "var": "credit_score" }, 620 ]
+        fail_message: '신용점수 기준 미달'
+        severity: required
+      - rule_id: DSR_CAP_50
+        title: 'DSR 상한'
+        human_text: 'DSR 50% 이하'
+        logic:
+          "<=": [ { "var": "dsr" }, 50 ]
+        fail_message: 'DSR 기준 초과'
+        severity: required
+      - rule_id: LTV_CAP_60
+        title: 'LTV 상한'
+        human_text: 'LTV 60% 이하'
+        logic:
+          "<=": [ { "var": "ltv" }, 60 ]
+        fail_message: 'LTV 기준 초과'
+        severity: required
+      - rule_id: PURPOSE_LIMIT
+        title: '거래 목적 제한'
+        human_text: '매수/대환/생활안정 목적만 가능'
+        logic:
+          "in": [ { "var": "loan_purpose" }, [ "purchase", "refinance", "stability" ] ]
+        fail_message: '거래 목적 불가'
+        severity: required
+    rate:
+      base_rate:
+        benchmark: '조합 기준'
+        spread_min: 2.7
+        spread_max: 3.6
+      benefits:
+        max_discount: 0.4
+        items:
+          - name: '급여이체'
+            discount: 0.2
+            condition_text: '급여이체 실적'
+            required_input: salary_transfer
+            stackable: true
+          - name: '자동이체'
+            discount: 0.1
+            condition_text: '공과금 자동이체'
+            required_input: auto_transfer
+            stackable: true
+          - name: '모바일뱅킹/앱 가입'
+            discount: 0.1
+            condition_text: '모바일뱅킹 가입'
+            required_input: mobile_app
+            stackable: true
+    prepayment:
+      period_years: 3
+      rates:
+        - year: 1
+          fee: 1.2
+        - year: 2
+          fee: 0.8
+        - year: 3
+          fee: 0.4
+      exemptions:
+        - 'refinance'
+        - 'maturity_3m'
+
+  - product_id: coop_sample_3_mortgage_apt_first_home
+    bank_code: coop3
+    bank_name: '샘플새마을금고'
+    product_name: '새마을금고 아파트 주담대'
+    target:
+      collateral: apartment
+      priority: first
+      borrower_type: household
+    effective_from: '2025-01-01'
+    effective_to: null
+    active: true
+    rules:
+      - rule_id: HOUSE_CNT_2
+        title: '주택수 제한'
+        human_text: '무주택 또는 2주택 이하'
+        logic:
+          "<=": [ { "var": "house_count" }, 2 ]
+        fail_message: '주택 보유 수 기준 초과'
+        severity: required
+      - rule_id: CREDIT_MIN_620
+        title: '신용점수 하한'
+        human_text: '신용점수 620점 이상'
+        logic:
+          ">=": [ { "var": "credit_score" }, 620 ]
+        fail_message: '신용점수 기준 미달'
+        severity: required
+      - rule_id: DSR_CAP_50
+        title: 'DSR 상한'
+        human_text: 'DSR 50% 이하'
+        logic:
+          "<=": [ { "var": "dsr" }, 50 ]
+        fail_message: 'DSR 기준 초과'
+        severity: required
+      - rule_id: LTV_CAP_60
+        title: 'LTV 상한'
+        human_text: 'LTV 60% 이하'
+        logic:
+          "<=": [ { "var": "ltv" }, 60 ]
+        fail_message: 'LTV 기준 초과'
+        severity: required
+      - rule_id: PURPOSE_LIMIT
+        title: '거래 목적 제한'
+        human_text: '매수/대환/생활안정 목적만 가능'
+        logic:
+          "in": [ { "var": "loan_purpose" }, [ "purchase", "refinance", "stability" ] ]
+        fail_message: '거래 목적 불가'
+        severity: required
+    rate:
+      base_rate:
+        benchmark: '조합 기준'
+        spread_min: 2.7
+        spread_max: 3.7
+      benefits:
+        max_discount: 0.4
+        items:
+          - name: '급여이체'
+            discount: 0.2
+            condition_text: '급여이체 실적'
+            required_input: salary_transfer
+            stackable: true
+          - name: '자동이체'
+            discount: 0.1
+            condition_text: '공과금 자동이체'
+            required_input: auto_transfer
+            stackable: true
+          - name: '모바일뱅킹/앱 가입'
+            discount: 0.1
+            condition_text: '모바일뱅킹 가입'
+            required_input: mobile_app
+            stackable: true
+    prepayment:
+      period_years: 3
+      rates:
+        - year: 1
+          fee: 1.2
+        - year: 2
+          fee: 0.8
+        - year: 3
+          fee: 0.4
+      exemptions:
+        - 'refinance'
+        - 'maturity_3m'

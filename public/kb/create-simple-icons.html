@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>아이콘 생성</title>
+</head>
+<body>
+  <h1>아이콘 생성 중...</h1>
+  <canvas id="canvas192" width="192" height="192" style="display:none"></canvas>
+  <canvas id="canvas512" width="512" height="512" style="display:none"></canvas>
+  
+  <script>
+    function createIcon(size) {
+      const canvas = document.getElementById(`canvas${size}`);
+      const ctx = canvas.getContext('2d');
+      
+      // 배경 (파란색)
+      ctx.fillStyle = '#2563eb';
+      ctx.fillRect(0, 0, size, size);
+      
+      // 둥근 모서리 효과를 위한 클리핑
+      ctx.beginPath();
+      ctx.roundRect(0, 0, size, size, size * 0.2);
+      ctx.clip();
+      
+      // KB 텍스트
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `bold ${size * 0.4}px Arial`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('KB', size / 2, size / 2);
+      
+      // PNG로 다운로드
+      canvas.toBlob((blob) => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `icon-${size}.png`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        console.log(`✓ icon-${size}.png 생성 완료`);
+      }, 'image/png');
+    }
+    
+    // Canvas roundRect 폴리필 (구형 브라우저 지원)
+    if (!CanvasRenderingContext2D.prototype.roundRect) {
+      CanvasRenderingContext2D.prototype.roundRect = function(x, y, width, height, radius) {
+        this.beginPath();
+        this.moveTo(x + radius, y);
+        this.lineTo(x + width - radius, y);
+        this.quadraticCurveTo(x + width, y, x + width, y + radius);
+        this.lineTo(x + width, y + height - radius);
+        this.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+        this.lineTo(x + radius, y + height);
+        this.quadraticCurveTo(x, y + height, x, y + height - radius);
+        this.lineTo(x, y + radius);
+        this.quadraticCurveTo(x, y, x + radius, y);
+        this.closePath();
+      };
+    }
+    
+    // 페이지 로드 시 아이콘 생성
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        createIcon(192);
+        setTimeout(() => {
+          createIcon(512);
+          setTimeout(() => {
+            alert('아이콘 생성 완료!\n다운로드된 파일을 public/kb/ 디렉토리에 배치하세요.');
+          }, 500);
+        }, 500);
+      }, 100);
+    });
+  </script>
+</body>
+</html>
+

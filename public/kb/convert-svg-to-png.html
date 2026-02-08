@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SVG to PNG 변환기</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 20px;
+    }
+    .container {
+      background: #f5f5f5;
+      padding: 20px;
+      border-radius: 8px;
+    }
+    button {
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin: 10px 5px;
+    }
+    button:hover {
+      background: #1d4ed8;
+    }
+    canvas {
+      border: 1px solid #ddd;
+      margin: 10px 0;
+      display: block;
+    }
+    .info {
+      background: #e3f2fd;
+      padding: 10px;
+      border-radius: 4px;
+      margin: 10px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>SVG to PNG 변환기</h1>
+    <div class="info">
+      <p>SVG 아이콘을 PNG로 변환하여 다운로드합니다.</p>
+    </div>
+    
+    <div>
+      <h3>192x192 아이콘</h3>
+      <img id="svg192" src="./icon-192.svg" alt="Icon 192" style="display:none" />
+      <canvas id="canvas192" width="192" height="192"></canvas>
+      <button onclick="convertAndDownload(192)">192x192 PNG 다운로드</button>
+    </div>
+    
+    <div style="margin-top: 30px;">
+      <h3>512x512 아이콘</h3>
+      <img id="svg512" src="./icon-512.svg" alt="Icon 512" style="display:none" />
+      <canvas id="canvas512" width="512" height="512"></canvas>
+      <button onclick="convertAndDownload(512)">512x512 PNG 다운로드</button>
+    </div>
+  </div>
+
+  <script>
+    function convertAndDownload(size) {
+      const img = document.getElementById(`svg${size}`);
+      const canvas = document.getElementById(`canvas${size}`);
+      const ctx = canvas.getContext('2d');
+      
+      // SVG 이미지가 로드될 때까지 대기
+      if (!img.complete) {
+        img.onload = () => convertAndDownload(size);
+        return;
+      }
+      
+      // Canvas에 SVG 그리기
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      
+      // PNG로 다운로드
+      canvas.toBlob((blob) => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `icon-${size}.png`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        alert(`✓ icon-${size}.png 다운로드 완료!\n파일을 public/kb/ 디렉토리에 배치하세요.`);
+      }, 'image/png');
+    }
+    
+    // 페이지 로드 시 자동으로 캔버스에 그리기
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        const img192 = document.getElementById('svg192');
+        const img512 = document.getElementById('svg512');
+        const canvas192 = document.getElementById('canvas192');
+        const canvas512 = document.getElementById('canvas512');
+        
+        if (img192.complete) {
+          canvas192.getContext('2d').drawImage(img192, 0, 0);
+        } else {
+          img192.onload = () => canvas192.getContext('2d').drawImage(img192, 0, 0);
+        }
+        
+        if (img512.complete) {
+          canvas512.getContext('2d').drawImage(img512, 0, 0);
+        } else {
+          img512.onload = () => canvas512.getContext('2d').drawImage(img512, 0, 0);
+        }
+      }, 100);
+    });
+  </script>
+</body>
+</html>
+

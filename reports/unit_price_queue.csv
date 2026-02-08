@@ -1,0 +1,6 @@
+﻿"complex","apartment_name","address","address_jibun","address_road","dong","ho","exclusive_area_m2","kb_price","asof_date","reason","diff_m2"
+"gaepodong","","","","","","","","","20251010","ADDRESS_NOT_FOUND",""
+"gaepodong","래미안블레스티지","서울시 강남구","개포동 1280","선릉로 8","210","2901","141.76","","20251010","AREA_NOT_MATCHED",""
+"gaepodong","래미안블레스티지","서울시 강남구","개포동 1280","선릉로 8","211","2901","141.76","","20251010","AREA_NOT_MATCHED",""
+"gaepodong","래미안블레스티지","서울시 강남구","개포동 1280","선릉로 8","212","3501","141.76","","20251010","AREA_NOT_MATCHED",""
+"gaepodong","래미안블레스티지","서울시 강남구","개포동 1280","선릉로 8","214","3301","175.88","","20251010","AREA_NOT_MATCHED",""

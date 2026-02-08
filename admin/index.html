@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SmileBank 시스템 관리자</title>
+  <link rel="stylesheet" href="/app/styles.css" />
+  <link rel="stylesheet" href="/admin/admin.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="logo">SMILEBANK 시스템 관리자</div>
+    <div class="admin-nav">
+      <button id="goDashboard" class="nav-btn active">대시보드</button>
+      <button id="goUsers" class="nav-btn">사용자현황</button>
+      <button id="goBanks" class="nav-btn">금융기관</button>
+      <button id="goRules" class="nav-btn">대출규칙</button>
+      <button id="goDtiDsr" class="nav-btn">DTI/DSR/LTV설정</button>
+      <button id="goMortgageBenefits" class="nav-btn">대출 우대 설정</button>
+      <button id="goMortgageProducts" class="nav-btn">주담대상품관리</button>
+      <button id="goJeonseLimit" class="nav-btn">전세대출한도설정</button>
+      <button id="goRegions" class="nav-btn">지역관리</button>
+      <button id="goData" class="nav-btn">데이터관리</button>
+      <button id="goRates" class="nav-btn">금리규칙</button>
+      <button id="logout" class="nav-btn logout">로그아웃</button>
+    </div>
+  </header>
+
+  <main id="admin-app">
+    <!-- 로그인 섹션 -->
+    <section id="admin-login" class="card">
+      <h2>시스템 관리자 로그인</h2>
+      <div class="login-form">
+        <div class="form-group">
+          <label for="adminCode">관리자 코드</label>
+          <input id="adminCode" type="password" placeholder="관리자 코드를 입력하세요" />
+          <small class="form-hint">관리자 코드: smilebank2025</small>
+        </div>
+        <button id="adminLogin" type="button" class="primary">로그인</button>
+      </div>
+      <div id="loginError" class="error hidden"></div>
+    </section>
+
+    <!-- 대시보드 섹션 -->
+    <section id="admin-dashboard" class="card hidden">
+      <h2>시스템 관리자 대시보드</h2>
+      
+      <div class="dashboard-stats">
+        <div class="stat-card">
+          <h3>등록된 금융기관</h3>
+          <div class="stat-number" id="bankCount">0</div>
+        </div>
+        <div class="stat-card">
+          <h3>대출 규칙 수</h3>
+          <div class="stat-number" id="ruleCount">0</div>
+        </div>
+        <div class="stat-card">
+          <h3>지역 설정 수</h3>
+          <div class="stat-number" id="regionCount">0</div>
+        </div>
+        <div class="stat-card">
+          <h3>금리 규칙 수</h3>
+          <div class="stat-number" id="rateCount">0</div>
+        </div>
+      </div>
+
+      <div class="dashboard-actions">
+        <h3>빠른 작업</h3>
+        <div class="action-buttons">
+          <button id="quickAddBank" class="secondary">금융기관 추가</button>
+          <button id="quickAddRule" class="secondary">대출규칙 추가</button>
+          <button id="quickUploadData" class="secondary">데이터 업로드</button>
+          <button id="quickBackup" class="secondary">데이터 백업</button>
+        </div>
+      </div>
+
+      <div class="system-info">
+        <h3>시스템 정보</h3>
+        <div class="info-grid">
+          <div class="info-item">
+            <label>서버 상태:</label>
+            <span class="status-online">온라인</span>
+          </div>
+          <div class="info-item">
+            <label>데이터베이스:</label>
+            <span class="status-online">연결됨</span>
+          </div>
+          <div class="info-item">
+            <label>마지막 백업:</label>
+            <span id="lastBackup">-</span>
+          </div>
+          <div class="info-item">
+            <label>시스템 버전:</label>
+            <span>v1.0.0</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 사용자 현황 섹션 -->
+    <section id="admin-users" class="card hidden">
+      <h2>사용자 현황</h2>
+      <div class="users-stats">
+        <div class="stat-card">
+          <h3>총 사용자</h3>
+          <div class="stat-number" id="totalUsers">0</div>
+        </div>
+        <div class="stat-card">
+          <h3>활성 사용자</h3>
+          <div class="stat-number" id="activeUsers">0</div>
+        </div>
+        <div class="stat-card">
+          <h3>신규 사용자 (7일)</h3>
+          <div class="stat-number" id="newUsers">0</div>
+        </div>
+      </div>
+      
+      <div class="users-list">
+        <h3>사용자 목록</h3>
+        <div class="table-container">
+          <table class="users-table">
+            <thead>
+              <tr>
+                <th>사용자 ID</th>
+                <th>이름</th>
+                <th>연락처</th>
+                <th>가입일</th>
+                <th>마지막 로그인</th>
+                <th>상태</th>
+                <th>작업</th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody">
+              <!-- 사용자 데이터가 여기에 동적으로 생성됩니다 -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 금융기관 관리 섹션 -->
+    <section id="admin-banks" class="card hidden">
+      <h2>금융기관 관리</h2>
+      
+      <div class="banks-header">
+        <button id="addBank" class="primary">새 금융기관 추가</button>
+        <div class="search-box">
+          <input id="bankSearch" type="text" placeholder="금융기관명 검색..." />
+        </div>
+      </div>
+
+      <div class="banks-list" id="banksList">
+        <!-- 금융기관 목록이 여기에 동적으로 생성됩니다 -->
+      </div>
+    </section>
+
+    <!-- 대출 규칙 관리 섹션 -->
+    <section id="admin-rules" class="card hidden">
+      <h2>대출 규칙 관리</h2>
+      
+      <div class="rules-header">
+        <button id="addRule" class="primary">새 규칙 추가</button>
+        <div class="filter-box">
+          <select id="ruleFilter">
+            <option value="all">전체 규칙</option>
+            <option value="mortgage">주택담보대출</option>
+            <option value="jeonse">전세대출</option>
+            <option value="credit">신용대출</option>
+          </select>
+        </div>
+      </div>
+
+      <details class="rule-dropdown" id="jeonseRuleDropdown">
+        <summary>전세대출 계산 로직 안내</summary>
+        <div class="dropdown-body">
+          <div class="jeonse-rule-card">
+            <h4>HF · 주택금융공사 보증서</h4>
+            <p class="rule-formula">((소득 × 4배 또는 4.5배) - (고객 부채총액 × 27%)) ÷ 90%</p>
+            <p class="rule-note">최대 한도 4.4억원 / 배수 선택은 기관 정책에 따라 조정</p>
+          </div>
+          <div class="jeonse-rule-card">
+            <h4>HUG · 주택도시보증공사</h4>
+            <p class="rule-formula">((소득 × 40%) - (고객 부채총액 × 5.5%)) ÷ 금리</p>
+            <p class="rule-note">금리를 입력해 산출하며, 최대 한도 4.4억원</p>
+          </div>
+          <div class="jeonse-rule-card">
+            <h4>SGI · 서울보증보험</h4>
+            <p class="rule-formula">((소득 × 40%) - (고객 부채총액 × 5.5%)) ÷ 금리</p>
+            <p class="rule-note">계산식은 HUG와 동일하나 최대 한도 5억원</p>
+          </div>
+        </div>
+      </details>
+
+      <div class="rules-list" id="rulesList">
+        <!-- 대출 규칙 목록이 여기에 동적으로 생성됩니다 -->
+      </div>
+    </section>
+
+    <!-- 대출 금리 우대 조건 설정 섹션 -->
+    <section id="admin-mortgage-benefits" class="card hidden">
+      <h2>대출 금리 우대 조건 설정</h2>
+      <p class="section-desc">대출 금리 우대 조건별 우대금리를 설정합니다. 설정값은 대출 계산기에 즉시 반영됩니다.</p>
+
+      <div class="jeonse-settings" id="mortgage-benefit-groups">
+        <div id="benefit-group-template" class="setting-group" style="display:none" aria-hidden="true">
+          <h4 class="benefit-title-underline"></h4>
+          <input type="hidden" value="0.1" />
+          <div class="benefit-banks">
+            <label class="label-apply-banks">적용금융사</label>
+            <div class="bank-pills hidden" data-benefit="_" aria-hidden="true"></div>
+            <div class="benefit-rates-wrap">
+              <div class="benefit-block">
+                <span class="label-box label-gray">담보</span>
+                <div class="bank-rate-list" data-benefit="_" data-type="mortgage"></div>
+              </div>
+              <div class="benefit-spacer"></div>
+              <div class="benefit-block">
+                <span class="label-box label-gray">전세</span>
+                <div class="bank-rate-list" data-benefit="_" data-type="jeonse"></div>
+              </div>
+            </div>
+            <div class="bank-actions">
+              <button type="button" class="btn-add-bank" data-benefit="_">추가</button>
+              <button type="button" class="btn-remove-bank" data-benefit="_">삭제</button>
+            </div>
+          </div>
+        </div>
+        <div class="setting-group" data-benefit="salary50w" data-benefit-template="true">
+          <h4 class="benefit-title-underline">급여 (50만원이상/월)</h4>
+          <input type="hidden" id="benefitRateSalary50w" value="0.1" />
+          <div class="benefit-banks">
+            <label class="label-apply-banks">적용금융사</label>
+            <div class="bank-pills hidden" data-benefit="salary50w" aria-hidden="true"></div>
+            <div class="benefit-rates-wrap">
+              <div class="benefit-block">
+                <span class="label-box label-gray">담보</span>
+                <div class="bank-rate-list" data-benefit="salary50w" data-type="mortgage"></div>
+              </div>
+              <div class="benefit-spacer"></div>
+              <div class="benefit-block">
+                <span class="label-box label-gray">전세</span>
+                <div class="bank-rate-list" data-benefit="salary50w" data-type="jeonse"></div>
+              </div>
+            </div>
+            <div class="bank-actions">
+              <button type="button" class="btn-add-bank" data-benefit="salary50w">추가</button>
+              <button type="button" class="btn-remove-bank" data-benefit="salary50w">삭제</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="setting-group" data-benefit="autoTransfer3">
+          <h4 class="benefit-title-underline">자동이체 (3건/월)</h4>
+          <input type="hidden" id="benefitRateAutoTransfer3" value="0.1" />
+          <div class="benefit-banks">
+            <label class="label-apply-banks">적용금융사</label>
+            <div class="bank-pills hidden" data-benefit="autoTransfer3" aria-hidden="true"></div>
+            <div class="benefit-rates-wrap">
+              <div class="benefit-block">
+                <span class="label-box label-gray">담보</span>
+                <div class="bank-rate-list" data-benefit="autoTransfer3" data-type="mortgage"></div>
+              </div>
+              <div class="benefit-spacer"></div>
+              <div class="benefit-block">
+                <span class="label-box label-gray">전세</span>
+                <div class="bank-rate-list" data-benefit="autoTransfer3" data-type="jeonse"></div>
+              </div>
+            </div>
+            <div class="bank-actions">
+              <button type="button" class="btn-add-bank" data-benefit="autoTransfer3">추가</button>
+              <button type="button" class="btn-remove-bank" data-benefit="autoTransfer3">삭제</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="setting-group" data-benefit="savings10w">
+          <h4 class="benefit-title-underline">적금 (10만원이상/월)</h4>
+          <input type="hidden" id="benefitRateSavings10w" value="0.1" />
+          <div class="benefit-banks">
+            <label class="label-apply-banks">적용금융사</label>
+            <div class="bank-pills hidden" data-benefit="savings10w" aria-hidden="true"></div>
+            <div class="benefit-rates-wrap">
+              <div class="benefit-block">
+                <span class="label-box label-gray">담보</span>
+                <div class="bank-rate-list" data-benefit="savings10w" data-type="mortgage"></div>
+              </div>
+              <div class="benefit-spacer"></div>
+              <div class="benefit-block">
+                <span class="label-box label-gray">전세</span>
+                <div class="bank-rate-list" data-benefit="savings10w" data-type="jeonse"></div>
+              </div>
+            </div>
+            <div class="bank-actions">
+              <button type="button" class="btn-add-bank" data-benefit="savings10w">추가</button>
+              <button type="button" class="btn-remove-bank" data-benefit="savings10w">삭제</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="setting-actions">
+          <button id="addMortgageBenefitCondition" type="button" class="secondary" title="우대 조건 추가">+</button>
+          <button id="removeMortgageBenefitCondition" type="button" class="secondary" title="우대 조건 항목 삭제">-</button>
+          <button id="saveMortgageBenefitSettings" type="button" class="primary">저장</button>
+          <button id="resetMortgageBenefitSettings" class="primary">기본값</button>
+        </div>
+        <div id="mortgageBenefitStatus" class="status-message"></div>
+      </div>
+
+      <div class="jeonse-guideline">
+        <p>※ 설정된 우대금리는 대출 계산기(<a href="/calculator/" target="_blank">/calculator/</a>)의 "금리 추가우대 조건"에서 즉시 반영됩니다.</p>
+      </div>
+    </section>
+
+    <!-- 주담대 상품/규정/금리/수수료 관리 섹션 -->
+    <section id="admin-mortgage-products" class="card hidden">
+      <h2>주담대 상품/규정/금리/수수료 관리</h2>
+      <p class="section-desc">아파트 주담대(선순위, 가계) 전용 YAML을 편집합니다. 저장 즉시 상담자 화면에 반영됩니다.</p>
+
+      <div class="setting-item">
+        <label for="mortgageProductsEditor">설정 파일 (YAML)</label>
+        <textarea id="mortgageProductsEditor" class="yaml-editor" rows="24" placeholder="YAML 내용을 불러오는 중입니다..."></textarea>
+        <small class="form-hint">⚠️ YAML 형식 오류가 있으면 저장되지 않습니다.</small>
+      </div>
+
+      <div class="setting-actions">
+        <button id="saveMortgageProducts" class="primary">저장</button>
+        <button id="reloadMortgageProducts" class="secondary">다시 불러오기</button>
+        <div id="mortgageProductsStatus" class="status-message"></div>
+      </div>
+    </section>
+
+    <!-- 전세대출 한도 설정 섹션 -->
+    <section id="admin-jeonse-limit" class="card hidden">
+      <h2>전세대출 한도 설정</h2>
+      <p class="section-desc">HF/HUG/SGI 기관별 전세대출 한도 계산식의 변수값을 설정합니다.</p>
+
+      <details class="rule-dropdown" open>
+        <summary>전세대출 계산 로직 안내</summary>
+        <div class="dropdown-body">
+          <div class="jeonse-rule-card">
+            <h4>HF · 주택금융공사 보증서</h4>
+            <p class="rule-formula">((소득 × 4배 또는 4.5배) - (고객 부채총액 × <span id="hfDebtRateDisplay">27</span>%)) ÷ 90%</p>
+            <p class="rule-note">최대 한도 4.4억원 / 배수 선택은 기관 정책에 따라 조정</p>
+            <p class="rule-note"><strong>27%</strong>: 한국은행 부채추정률 (연간부채상환 예상액)</p>
+          </div>
+          <div class="jeonse-rule-card">
+            <h4>HUG · 주택도시보증공사</h4>
+            <p class="rule-formula">((소득 × 40%) - (고객 부채총액 × <span id="hugDebtRateDisplay">5.5</span>%)) ÷ 금리</p>
+            <p class="rule-note">금리를 입력해 산출하며, 최대 한도 4억원</p>
+            <p class="rule-note"><strong>5.5%</strong>: 한국주택금융공사 추정금리</p>
+          </div>
+          <div class="jeonse-rule-card">
+            <h4>SGI · 서울보증보험</h4>
+            <p class="rule-formula">((소득 × 40%) - (고객 부채총액 × <span id="sgiDebtRateDisplay">5.5</span>%)) ÷ 금리</p>
+            <p class="rule-note">계산식은 HUG와 동일하나 최대 한도 5억원</p>
+            <p class="rule-note"><strong>5.5%</strong>: 한국주택금융공사 추정금리</p>
+          </div>
+          <div class="jeonse-rule-card jeonse-rule-extra">
+            <h4>전월세 환산공식</h4>
+            <p class="rule-formula">월차임 × 12개월 ÷ 전월세 환산율 + 보증금 = 환산보증금</p>
+            <p class="rule-note" style="color:#b91c1c;">환산보증금이 7억을 초과하면 HF / HUG 전세대출은 신청이 불가합니다.</p>
+          </div>
+        </div>
+      </details>
+
+      <div class="jeonse-settings">
+        <h3>변수 설정</h3>
+        <div class="setting-group">
+          <h4>HF · 주택금융공사 보증서</h4>
+          <div class="setting-item">
+            <label>부채추정률 (한국은행 부채추정률):</label>
+            <input id="hfDebtRate" type="number" step="0.1" min="0" max="100" value="27" />
+            <span>%</span>
+            <small class="form-hint">연간부채상환 예상액 비율</small>
+          </div>
+          <div class="setting-item">
+            <label>전월세 환산율 HF:</label>
+            <input id="hfJeonseRatio" type="number" step="0.1" min="0" max="100" value="" />
+            <span>%</span>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <h4>HUG · 주택도시보증공사</h4>
+          <div class="setting-item">
+            <label>부채추정률 (한국주택금융공사 추정금리):</label>
+            <input id="hugDebtRate" type="number" step="0.1" min="0" max="100" value="5.5" />
+            <span>%</span>
+            <small class="form-hint">한국주택금융공사 추정금리</small>
+          </div>
+          <div class="setting-item">
+            <label>전월세 환산율 HUG:</label>
+            <input id="hugJeonseRatio" type="number" step="0.1" min="0" max="100" value="" />
+            <span>%</span>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <h4>SGI · 서울보증보험</h4>
+          <div class="setting-item">
+            <label>부채추정률 (한국주택금융공사 추정금리):</label>
+            <input id="sgiDebtRate" type="number" step="0.1" min="0" max="100" value="5.5" />
+            <span>%</span>
+            <small class="form-hint">한국주택금융공사 추정금리</small>
+          </div>
+        </div>
+
+        <div class="setting-actions">
+          <button id="saveJeonseLimitSettings" class="primary">저장</button>
+          <button id="resetJeonseLimitSettings" class="primary">기본값</button>
+        </div>
+        <div id="jeonseLimitStatus" class="status-message"></div>
+      </div>
+
+      <div class="jeonse-guideline">
+        <p>※ 설정한 변수값은 전세대출 계산기(<a href="/calculator/" target="_blank">/calculator/</a>)에서 즉시 반영됩니다.</p>
+      </div>
+    </section>
+
+    <!-- DTI/DSR/LTV 설정 섹션 -->
+    <section id="admin-dti-dsr" class="card hidden">
+      <h2>DTI/DSR/LTV 설정</h2>
+      
+      <div class="dti-dsr-settings">
+        <div class="setting-group">
+          <h3>금융사별 DSR 설정</h3>
+          <p class="section-desc">네비게이터의 금융기관과 연동되며, 금융사별 최대 DSR 비율을 설정합니다.</p>
+          <div id="bankDsrTable" class="dti-dsr-table"></div>
+        </div>
+
+        <div class="setting-group">
+          <h3>지역별 DTI / LTV 설정</h3>
+          <p class="section-desc">지역관리의 시/구/동 구조를 그대로 사용하여 지역별 최대 DTI/LTV 비율을 설정합니다.</p>
+          <div id="regionDtiLtvTable" class="dti-dsr-table"></div>
+        </div>
+        
+        <div class="setting-actions">
+          <button id="saveDtiDsrSettings" class="primary">저장</button>
+          <button id="resetDtiDsrSettings" class="primary">기본값</button>
+        </div>
+        <div id="dtiDsrStatus" class="status-message"></div>
+      </div>
+    </section>
+
+    <!-- 지역 관리 섹션 -->
+    <section id="admin-regions" class="card hidden">
+      <h2>지역 관리</h2>
+      
+      <div class="regions-header">
+        <button id="addRegion" class="primary">새 지역 추가</button>
+        <div class="search-box">
+          <input id="regionSearch" type="text" placeholder="지역명 검색..." />
+        </div>
+      </div>
+
+      <div class="regions-list" id="regionsList">
+        <!-- 지역 목록이 여기에 동적으로 생성됩니다 -->
+      </div>
+    </section>
+
+    <!-- 데이터 관리 섹션 -->
+    <section id="admin-data" class="card hidden">
+      <h2>데이터 관리</h2>
+      
+      <div class="data-management">
+        <div class="data-section">
+          <h3>KB 시세 데이터</h3>
+          <div class="data-actions">
+            <input id="kbCsvFile" type="file" accept=".csv" />
+            <button id="uploadKbData" class="primary">KB 데이터 업로드</button>
+            <button id="downloadKbData" class="secondary">KB 데이터 다운로드</button>
+          </div>
+          <div id="kbDataStatus" class="data-status"></div>
+        </div>
+        
+        <div class="data-section">
+          <h3>단위 데이터</h3>
+          <div class="data-actions">
+            <input id="unitCsvFile" type="file" accept=".csv" />
+            <button id="uploadUnitData" class="primary">단위 데이터 업로드</button>
+            <button id="downloadUnitData" class="secondary">단위 데이터 다운로드</button>
+          </div>
+          <div id="unitDataStatus" class="data-status"></div>
+        </div>
+        
+        <div class="data-section">
+          <h3>시스템 백업</h3>
+          <div class="data-actions">
+            <button id="createBackup" class="primary">백업 생성</button>
+            <button id="restoreBackup" class="secondary">백업 복원</button>
+            <input id="backupFile" type="file" accept=".json" />
+          </div>
+          <div id="backupStatus" class="data-status"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 금리 규칙 관리 섹션 -->
+    <section id="admin-rates" class="card hidden">
+      <h2>금리 규칙 관리</h2>
+      
+      <div class="rates-header">
+        <div class="date-selector">
+          <label>날짜 선택:</label>
+          <input id="rate-date" type="date" />
+        </div>
+        <button id="loadRates" class="primary">금리 규칙 로드</button>
+        <button id="saveRates" class="primary">금리 규칙 저장</button>
+      </div>
+
+      <div class="rates-content">
+        <div class="rates-section">
+          <h3>금융채 금리</h3>
+          <div class="rates-grid">
+            <div class="rate-group">
+              <h4>5년 금융채</h4>
+              <div class="rate-inputs">
+                <label>NICE: <input id="bond-nice-5y" type="number" step="0.01" /></label>
+                <label>KOREA: <input id="bond-korea-5y" type="number" step="0.01" /></label>
+                <label>KIS: <input id="bond-kis-5y" type="number" step="0.01" /></label>
+                <label>FNP: <input id="bond-fnp-5y" type="number" step="0.01" /></label>
+              </div>
+            </div>
+            
+            <div class="rate-group">
+              <h4>2년 금융채</h4>
+              <div class="rate-inputs">
+                <label>NICE: <input id="bond-nice-2y" type="number" step="0.01" /></label>
+                <label>KOREA: <input id="bond-korea-2y" type="number" step="0.01" /></label>
+                <label>KIS: <input id="bond-kis-2y" type="number" step="0.01" /></label>
+                <label>FNP: <input id="bond-fnp-2y" type="number" step="0.01" /></label>
+              </div>
+            </div>
+            
+            <div class="rate-group">
+              <h4>1년 금융채</h4>
+              <div class="rate-inputs">
+                <label>NICE: <input id="bond-nice-1y" type="number" step="0.01" /></label>
+                <label>KOREA: <input id="bond-korea-1y" type="number" step="0.01" /></label>
+                <label>KIS: <input id="bond-kis-1y" type="number" step="0.01" /></label>
+                <label>FNP: <input id="bond-fnp-1y" type="number" step="0.01" /></label>
+              </div>
+            </div>
+            
+            <div class="rate-group">
+              <h4>6개월 금융채</h4>
+              <div class="rate-inputs">
+                <label>NICE: <input id="bond-nice-6m" type="number" step="0.01" /></label>
+                <label>KOREA: <input id="bond-korea-6m" type="number" step="0.01" /></label>
+                <label>KIS: <input id="bond-kis-6m" type="number" step="0.01" /></label>
+                <label>FNP: <input id="bond-fnp-6m" type="number" step="0.01" /></label>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="rates-section">
+          <h3>코픽스 (월별)</h3>
+          <div class="cofix-section">
+            <div class="date-selector">
+              <label>코픽스 날짜:</label>
+              <input id="cofix-date" type="date" />
+            </div>
+            <div class="cofix-inputs">
+              <label>신규 잔액: <input id="rate-cofix-new-balance" type="number" step="0.01" /></label>
+              <label>신규: <input id="rate-cofix-new" type="number" step="0.01" /></label>
+              <label>잔액: <input id="rate-cofix-balance" type="number" step="0.01" /></label>
+            </div>
+          </div>
+        </div>
+        
+        <div class="rates-section">
+          <h3>금융기관별 금리 규칙</h3>
+          <div class="bank-rates-list" id="bankRatesList">
+            <!-- 금융기관별 금리 규칙이 여기에 동적으로 생성됩니다 -->
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 지역 구/동 편집 모달 -->
+  <div id="districtModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="districtModalTitle">지역 구/동 설정</h3>
+        <button id="closeDistrictModal" class="icon-btn" aria-label="닫기">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-summary">
+          <strong id="districtRegionName"></strong>
+          <div class="template-toggles">
+            <label>
+              <input type="checkbox" id="districtTemplateRegulated" />
+              전체 규제지역
+            </label>
+            <label>
+              <input type="checkbox" id="districtTemplateLandPermit" />
+              전체 토지거래허가구역
+            </label>
+          </div>
+        </div>
+        <div id="districtList" class="district-list"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="cancelDistricts" class="secondary">취소</button>
+        <button id="saveDistricts" class="primary">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 지역별 DTI/LTV 상세 설정 모달 -->
+  <div id="regionDtiLtvModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="regionDtiLtvModalTitle">지역별 DTI/LTV 설정</h3>
+        <button id="closeRegionDtiLtvModal" class="close-btn" aria-label="닫기">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-summary">
+          <strong id="regionDtiLtvRegionName"></strong>
+        </div>
+        <div id="regionDtiLtvModalList" class="dti-dsr-table"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="cancelRegionDtiLtv" class="secondary">취소</button>
+        <button id="saveRegionDtiLtv" class="primary">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./admin.js"></script>
+</body>
+</html>

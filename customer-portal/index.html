@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmileBank 고객관리 포털</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="logo">SMILEBANK 고객관리</div>
+    <div class="header-actions">
+      <button id="logout" class="admin-btn">로그아웃</button>
+    </div>
+  </header>
+
+  <main id="app">
+    <!-- 사이드바 -->
+    <nav class="sidebar">
+      <div class="sidebar-header">
+        <h2>고객관리</h2>
+      </div>
+      <ul class="sidebar-menu">
+        <li><a href="#dashboard" class="active">대시보드</a></li>
+        <li><a href="#customers">고객목록</a></li>
+        <li><a href="#analysis">분석도구</a></li>
+        <li><a href="/refinancing/" target="_blank">대환검토</a></li>
+        <li><a href="#deleted-customers" class="deleted-menu">🗑️ 삭제된 고객</a></li>
+      </ul>
+    </nav>
+
+    <!-- 메인 콘텐츠 -->
+    <div class="main-content">
+    <!-- 로그인 섹션 -->
+    <section id="login" class="card">
+      <h1>고객관리 포털 로그인</h1>
+      <p>고객 정보 분석 및 상담을 위한 전용 포털입니다.</p>
+      <div class="login-form">
+        <label>관리자 코드
+          <input id="adminCode" type="password" placeholder="관리자 코드를 입력하세요" />
+        </label>
+        <button id="loginBtn" type="button" class="primary">로그인</button>
+      </div>
+    </section>
+
+    <!-- 대시보드 섹션 -->
+    <section id="dashboard" class="card hidden">
+      <h1>고객관리 대시보드</h1>
+      
+      <!-- 통계 섹션 -->
+      <div class="stats-section">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <h3>총 고객수</h3>
+            <div class="stat-number" id="totalCustomers">0</div>
+          </div>
+          <div class="stat-card">
+            <h3>활성 대출</h3>
+            <div class="stat-number" id="activeLoans">0</div>
+          </div>
+          <div class="stat-card">
+            <h3>심사중</h3>
+            <div class="stat-number" id="pendingLoans">0</div>
+          </div>
+          <div class="stat-card">
+            <h3>총 대출금액</h3>
+            <div class="stat-number" id="totalLoanAmount">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 고객 검색 및 필터 -->
+      <div class="search-section">
+        <div class="search-controls">
+          <div class="search-box">
+            <input id="customerSearch" type="text" placeholder="고객명 또는 연락처 검색..." />
+            <button id="searchBtn" class="secondary">검색</button>
+          </div>
+          <div class="filter-box">
+            <select id="customerFilter">
+              <option value="all">전체 고객</option>
+              <option value="active">활성 고객</option>
+              <option value="completed">완료된 대출</option>
+              <option value="pending">심사중</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- 고객 목록 -->
+      <div class="customers-section">
+        <h2>고객 목록</h2>
+        <div class="customers-table-container">
+          <table class="customers-table">
+            <thead>
+              <tr>
+                <th>고객명</th>
+                <th>연락처</th>
+                <th>상태</th>
+                <th>대출금액</th>
+                <th>집행일/신청일</th>
+                <th>금리</th>
+                <th>기간</th>
+                <th>상품</th>
+                <th>작업</th>
+              </tr>
+            </thead>
+            <tbody id="customersTableBody">
+              <!-- 고객 데이터가 여기에 동적으로 생성됩니다 -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 분석 도구 섹션 -->
+      <div class="analysis-section">
+        <h2>고객 분석 도구</h2>
+        <div class="analysis-tools">
+          <button id="analyzeRisk" class="primary">리스크 분석</button>
+          <button id="generateRecommendations" class="primary">추천 상품 생성</button>
+          <button id="exportReport" class="secondary">리포트 내보내기</button>
+        </div>
+        <div id="analysisResult" class="analysis-result hidden">
+          <!-- 분석 결과가 여기에 표시됩니다 -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- 삭제된 고객명단 섹션 -->
+    <section id="deleted-customers" class="card hidden">
+      <h2>🗑️ 삭제된 고객명단</h2>
+      <div class="deleted-customers-header">
+        <div class="search-box">
+          <input id="deletedCustomerSearch" type="text" placeholder="삭제된 고객명 또는 연락처 검색..." />
+        </div>
+        <div class="filter-box">
+          <select id="deletedCustomerFilter">
+            <option value="all">전체 삭제된 고객</option>
+            <option value="recent">최근 삭제 (7일)</option>
+            <option value="month">최근 삭제 (30일)</option>
+          </select>
+        </div>
+      </div>
+      
+      <div class="deleted-customers-stats">
+        <div class="stat-card">
+          <h3>총 삭제된 고객</h3>
+          <div class="stat-number" id="totalDeletedCustomers">0</div>
+        </div>
+        <div class="stat-card">
+          <h3>최근 삭제 (7일)</h3>
+          <div class="stat-number" id="recentDeletedCustomers">0</div>
+        </div>
+        <div class="stat-card">
+          <h3>복구 가능한 고객</h3>
+          <div class="stat-number" id="recoverableCustomers">0</div>
+        </div>
+      </div>
+
+      <div class="deleted-customers-list">
+        <div class="deleted-customers-table-container">
+          <table class="deleted-customers-table">
+            <thead>
+              <tr>
+                <th>고객명</th>
+                <th>연락처</th>
+                <th>삭제일</th>
+                <th>삭제 사유</th>
+                <th>삭제자</th>
+                <th>마지막 대출금액</th>
+                <th>상태</th>
+                <th>작업</th>
+              </tr>
+            </thead>
+            <tbody id="deletedCustomersTableBody">
+              <!-- 삭제된 고객 데이터가 여기에 동적으로 생성됩니다 -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    </div>
+
+    <!-- 고객 상세 정보 모달 -->
+    <div id="customerDetailModal" class="modal hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>고객 상세 정보</h2>
+          <button id="closeCustomerDetail" class="close-btn">&times;</button>
+        </div>
+        <div class="modal-body" id="customerDetailContent">
+          <!-- 고객 상세 정보가 여기에 표시됩니다 -->
+        </div>
+        <div class="modal-footer">
+          <button id="editCustomer" class="primary">편집</button>
+          <button id="printCustomer" class="secondary">인쇄</button>
+          <button id="closeModal" class="secondary">닫기</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+[
+  {
+    "timestamp": "2025-10-24T12:50:54.823Z",
+    "action": "새 금융기관 추가: 농협은행 (nh)",
+    "admin": "admin"
+  },
+  {
+    "timestamp": "2025-10-24T12:50:29.524Z",
+    "action": "새 금융기관 추가: 국민은행 (kb)",
+    "admin": "admin"
+  },
+  {
+    "timestamp": "2025-10-20T08:01:25.599Z",
+    "action": "대출규칙 업데이트",
+    "admin": "admin"
+  },
+  {
+    "timestamp": "2025-10-17T04:40:39.675Z",
+    "action": "대출규칙 업데이트",
+    "admin": "admin"
+  }
+]

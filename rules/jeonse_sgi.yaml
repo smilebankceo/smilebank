@@ -1,0 +1,14 @@
+# SGI 전세 파라미터 (v1.0)
+version: 1.0
+updated_at: 2025-10-07
+notes: "1주택자 상한 2억원 반영"
+parameters:
+  dti_cap: 0.40
+  income_multiplier: 3.5
+  other_debt_adjustment: 0.22
+  denominator: 0.90
+limits:
+  general_max_krw: 500000000   # 기본 상한 5억
+  one_home_max_krw: 200000000  # 1주택 상한 2억 (변경)
+formula:
+  text: "(annual_income * income_multiplier - other_debt * other_debt_adjustment) / denominator"

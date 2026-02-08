@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="KB시세조회" />
+  <title>KB아파트 시세 간편 조회</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+</head>
+<body>
+  <!-- 스플래시 스크린 -->
+  <div id="splash-screen" class="splash-screen">
+    <div class="splash-content">
+      <div class="splash-logo-container">
+        <img src="./logo.png" alt="SmileBank" class="splash-logo-img" onload="console.log('로고 이미지 로드 성공');" onerror="console.error('로고 이미지 로드 실패:', this.src);" />
+      </div>
+    </div>
+  </div>
+
+  <main class="container" id="main-content" style="display: none;">
+    <h1>KB아파트 시세 간편 조회</h1>
+
+    <section class="card" id="step-address">
+      <h2>주소검색</h2>
+      <div class="row">
+        <button id="openPostcode" class="btn primary">주소검색</button>
+      </div>
+      <div class="grid">
+        <label>시/도<input id="si" readonly /></label>
+        <label>구/군<input id="gu" readonly /></label>
+        <label>동/법정동<input id="dong" readonly /></label>
+        <label>도로명<input id="road" readonly /></label>
+        <label>도로번호<input id="roadNo" readonly /></label>
+      </div>
+      <div class="grid">
+        <label>아파트명<input id="aptName" placeholder="아파트명" /></label>
+        <label>동<input id="bldgDong" placeholder="동" /></label>
+        <label>호수<input id="ho" placeholder="호" /></label>
+      </div>
+    </section>
+
+    <section class="card" id="step-area">
+      <h2>전용면적</h2>
+      <div class="row">
+        <button id="lookupArea" class="btn primary">전용면적 조회</button>
+      </div>
+      <div class="grid">
+        <label>전용면적(㎡)<input id="area" placeholder="예: 84.97" /></label>
+      </div>
+    </section>
+
+    <section class="card" id="step-kb">
+      <h2>시세조회</h2>
+      <div class="row">
+        <button id="fetchKB" class="btn primary">시세조회</button>
+      </div>
+      <div id="kbResult" class="muted"></div>
+    </section>
+  </main>
+
+  <script src="./main.js"></script>
+</body>
+</html>

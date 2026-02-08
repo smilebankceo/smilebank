@@ -1,0 +1,10 @@
+{
+  "eContract": 0.1,
+  "modelTaxpayer": 0.1,
+  "multiChildSmall": 0.1,
+  "multiChildLarge": 0.1,
+  "publicOfficer": 0.1,
+  "farmer": 0.1,
+  "smeEmployee": 0.1,
+  "updated_at": "2026-02-01T11:15:16.833Z"
+}

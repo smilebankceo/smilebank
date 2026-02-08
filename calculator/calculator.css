@@ -1,0 +1,974 @@
+/* 스플래시 스크린 */
+.splash-screen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.splash-screen.hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.splash-content {
+  text-align: center;
+}
+
+.splash-logo-container {
+  width: 416px;
+  max-width: 90%;
+  margin: 0 auto;
+  animation: fadeInUp 0.6s ease;
+  display: block;
+  position: relative;
+}
+
+.splash-logo-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: contain;
+  max-height: 260px;
+  min-height: 130px;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.calculator-container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.form-section {
+  margin: 24px 0;
+  padding: 20px;
+  background: #f8f9fa;
+  border-radius: 8px;
+  border: 1px solid #e9ecef;
+}
+
+.form-section h3 {
+  margin: 0 0 16px 0;
+  color: #495057;
+  font-size: 1.1rem;
+  border-bottom: 2px solid #dee2e6;
+  padding-bottom: 8px;
+}
+
+.form-section h4 {
+  margin: 0 0 12px 0;
+  color: #6c757d;
+  font-size: 1rem;
+}
+
+.form-group {
+  margin: 16px 0;
+}
+
+.form-hint {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: #6c757d;
+}
+
+.loan-type-select {
+  width: 100%;
+  padding: 12px;
+  font-size: 16px;
+  border: 2px solid #0b5fff;
+  border-radius: 6px;
+  background: white;
+}
+
+.info-message {
+  padding: 16px;
+  background: #e7f3ff;
+  border: 1px solid #b3d9ff;
+  border-radius: 6px;
+  color: #004085;
+}
+
+.info-message p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.income-debt-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: 16px;
+}
+
+.person-info {
+  padding: 16px;
+  background: white;
+  border-radius: 6px;
+  border: 1px solid #dee2e6;
+}
+
+.person-info h4 {
+  margin: 0 0 16px 0;
+  color: #0b5fff;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.person-info label {
+  margin: 12px 0;
+}
+
+.benefit-checklist {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.benefit-checklist label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  line-height: 1.5;
+  padding: 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 0.95rem;
+  color: #374151;
+}
+
+.benefit-checklist input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+}
+
+.mortgage-benefit-checklist {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.mortgage-benefit-checklist label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 0.95rem;
+  color: #374151;
+}
+
+.mortgage-benefit-checklist input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+}
+
+.mortgage-benefit-checklist .benefit-rate {
+  margin-left: auto;
+  font-weight: 600;
+  color: #0b5fff;
+}
+
+.benefit-summary {
+  margin-top: 12px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.calc-hint {
+  margin: 0 0 12px 0;
+  color: #6b7280;
+  font-size: 0.9rem;
+}
+
+.form-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 2px solid #e9ecef;
+}
+
+.calculation-results {
+  margin-top: 20px;
+  padding: 20px;
+  background: white;
+  border-radius: 8px;
+  border: 1px solid #dee2e6;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.calculation-results h4 {
+  margin: 0 0 16px 0;
+  color: #495057;
+}
+
+/* 로딩 상태 */
+.calculation-results .loading {
+  text-align: center;
+  padding: 40px 20px;
+  color: #6c757d;
+  font-size: 1rem;
+  position: relative;
+}
+
+.calculation-results .loading::before {
+  content: '';
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 3px solid #e9ecef;
+  border-top-color: #0b5fff;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin-right: 12px;
+  vertical-align: middle;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* 결과 카드 그리드 */
+.calculation-results-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.result-item {
+  padding: 20px;
+  margin: 0;
+  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+  border-radius: 8px;
+  border: 2px solid #e9ecef;
+  border-left: 5px solid #0b5fff;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  animation: fadeInUp 0.4s ease;
+}
+
+.result-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  border-left-color: #0052cc;
+}
+
+.result-item .label {
+  font-size: 14px;
+  color: #6c757d;
+  margin-bottom: 8px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.result-item .value {
+  font-size: 24px;
+  font-weight: 700;
+  color: #0b5fff;
+  margin: 8px 0;
+  line-height: 1.2;
+}
+
+.result-item .rule-formula {
+  margin: 12px 0 8px;
+  font-size: 0.9rem;
+  color: #4b5563;
+  padding: 8px;
+  background: #f1f3f5;
+  border-radius: 4px;
+  font-family: 'Courier New', monospace;
+}
+
+.result-item .rule-note {
+  margin: 4px 0;
+  font-size: 0.85rem;
+  color: #6b7280;
+  padding-left: 8px;
+  position: relative;
+}
+
+.result-item .rule-note::before {
+  content: '•';
+  position: absolute;
+  left: 0;
+  color: #0b5fff;
+  font-weight: bold;
+}
+
+.mortgage-result-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mortgage-result-status {
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  background: #e5f2ff;
+  color: #0b5fff;
+}
+
+.mortgage-result-eligible {
+  border-left-color: #16a34a;
+}
+
+.mortgage-result-ineligible {
+  border-left-color: #ef4444;
+}
+
+.mortgage-result-section {
+  margin-top: 8px;
+  font-size: 0.9rem;
+  color: #374151;
+  line-height: 1.5;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.benefit-summary {
+  margin-top: 16px;
+  padding: 12px 16px;
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+  border: 1px solid #fcd34d;
+  border-radius: 8px;
+  color: #92400e;
+  font-size: 0.9rem;
+  font-weight: 500;
+  box-shadow: 0 2px 4px rgba(252, 211, 77, 0.2);
+}
+
+/* AI 상담 섹션 (강조) */
+.ai-consultation-section {
+  margin-bottom: 32px;
+  padding: 28px;
+  background: linear-gradient(135deg, #ffe5d4 0%, #ffd4b3 100%);
+  border-radius: 12px;
+  border: 2px solid #ffb366;
+  box-shadow: 0 4px 12px rgba(255, 179, 102, 0.3);
+}
+
+.ai-consultation-title {
+  margin: 0 0 16px 0;
+  color: #8b4513;
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-align: center;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.5);
+}
+
+.ai-consultation-section .form-hint {
+  color: #5c3a1f;
+  font-size: 0.95rem;
+  margin-bottom: 20px;
+  text-align: center;
+  font-weight: 500;
+}
+
+.ai-consultation-section .chat-input-area {
+  border: 2px dashed transparent;
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.ai-consultation-section .chat-input-area.drag-over {
+  border-color: #ff8c42;
+  background: rgba(255, 140, 66, 0.1);
+}
+
+.ai-consultation-section .chat-input-area input {
+  background: #ffffff;
+  border: 2px solid #ffb366;
+}
+
+.ai-consultation-section .chat-input-area input:focus {
+  border-color: #ff8c42;
+  box-shadow: 0 0 0 3px rgba(255, 140, 66, 0.2);
+}
+
+.ai-consultation-section .file-attach-button {
+  background: #ffffff;
+  border: 2px solid #ffb366;
+  color: #8b4513;
+}
+
+.ai-consultation-section .file-attach-button:hover {
+  background: #fff5eb;
+  border-color: #ff8c42;
+  color: #5c3a1f;
+}
+
+.ai-consultation-section .chat-input-area button {
+  background: #ff8c42;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.ai-consultation-section .chat-input-area button:hover {
+  background: #ff7730;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(255, 140, 66, 0.3);
+}
+
+.ai-consultation-section .file-upload-area {
+  margin-bottom: 16px;
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 8px;
+  border: 2px dashed #ffb366;
+}
+
+.ai-consultation-section .file-attach-button {
+  background: #ffffff;
+  border: 2px solid #ffb366;
+  color: #8b4513;
+}
+
+.ai-consultation-section .file-attach-button:hover {
+  background: #fff5eb;
+  border-color: #ff8c42;
+  color: #5c3a1f;
+}
+
+.ai-consultation-section .uploaded-files-list {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ai-consultation-section .uploaded-file-item {
+  background: #ffffff;
+  border: 1px solid #ffb366;
+}
+
+.ai-consultation-section .chat-messages {
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid #ffb366;
+}
+
+/* 전세대출 정보 섹션 */
+.jeonse-info-section {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 3px solid #dee2e6;
+}
+
+.jeonse-info-title {
+  margin: 0 0 24px 0;
+  color: #495057;
+  font-size: 1.3rem;
+  font-weight: 600;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #0b5fff;
+}
+
+/* ChatGPT 상담 영역 (일반) */
+.chat-section {
+  margin-top: 0;
+  padding: 24px;
+  background: #f8f9fa;
+  border-radius: 8px;
+  border: 1px solid #dee2e6;
+}
+
+/* 파일 업로드 영역 */
+.file-upload-area {
+  margin-bottom: 16px;
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 8px;
+  border: 2px dashed #ffb366;
+}
+
+.file-upload-label {
+  display: block;
+  cursor: pointer;
+  width: 100%;
+}
+
+.file-upload-button {
+  display: block;
+  padding: 12px 20px;
+  background: #ffffff;
+  border: 2px solid #ffb366;
+  border-radius: 6px;
+  color: #8b4513;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: center;
+  transition: all 0.2s;
+  width: 100%;
+}
+
+.file-upload-button:hover {
+  border-color: #ff8c42;
+  color: #5c3a1f;
+  background: #fff5eb;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px rgba(255, 140, 66, 0.2);
+}
+
+.uploaded-files-list {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.uploaded-file-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: #ffffff;
+  border: 1px solid #ffb366;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  color: #495057;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.file-preview {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.message-files {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.message-file-item {
+  padding: 4px 8px;
+  background: rgba(255, 255, 255, 0.8);
+  border-radius: 4px;
+  font-size: 0.85rem;
+}
+
+.message-file-preview {
+  max-width: 200px;
+  max-height: 200px;
+  border-radius: 4px;
+  margin-top: 4px;
+}
+
+.uploaded-file-item .file-name {
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.uploaded-file-item .file-remove {
+  cursor: pointer;
+  color: #dc3545;
+  font-weight: bold;
+  padding: 0 4px;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.uploaded-file-item .file-remove:hover {
+  color: #c82333;
+}
+
+.chat-section h3 {
+  margin: 0 0 16px 0;
+  color: #495057;
+  font-size: 1.1rem;
+  border-bottom: 2px solid #dee2e6;
+  padding-bottom: 8px;
+}
+
+.chat-input-area {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+  position: relative;
+  min-height: 60px;
+  border: 2px dashed transparent;
+  border-radius: 8px;
+  padding: 8px;
+  transition: all 0.2s;
+}
+
+.chat-input-area.drag-over {
+  border-color: #ffb366;
+  background: rgba(255, 179, 102, 0.1);
+}
+
+.chat-input-area .input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.attach-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background: #ffffff;
+  border: 2px solid #ffb366;
+  border-radius: 8px;
+  color: #8b4513;
+  font-size: 1.5rem;
+  font-weight: 300;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.attach-button:hover {
+  background: #fff5eb;
+  border-color: #ff8c42;
+  color: #5c3a1f;
+  transform: scale(1.05);
+}
+
+.attach-button:active {
+  transform: scale(0.95);
+}
+
+.attach-icon {
+  line-height: 1;
+}
+
+.attach-menu {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  margin-bottom: 8px;
+  background: #ffffff;
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 100;
+  min-width: 200px;
+  overflow: hidden;
+}
+
+.attach-menu.hidden {
+  display: none;
+}
+
+.attach-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  cursor: pointer;
+  transition: background 0.2s;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+  font-size: 0.9rem;
+  color: #495057;
+}
+
+.attach-menu-item:hover {
+  background: #f8f9fa;
+}
+
+.attach-menu-icon {
+  font-size: 1.2rem;
+}
+
+.chat-input-area input {
+  flex: 1;
+  padding: 12px;
+  border: 2px solid #dee2e6;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.chat-input-area input:focus {
+  outline: none;
+  border-color: #0b5fff;
+}
+
+.chat-input-area button {
+  padding: 12px 24px;
+  background: #0b5fff;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.chat-input-area button:hover {
+  background: #0052cc;
+}
+
+.chat-input-area button:disabled {
+  background: #6c757d;
+  cursor: not-allowed;
+}
+
+.chat-messages {
+  max-height: 400px;
+  overflow-y: auto;
+  padding: 16px;
+  background: white;
+  border-radius: 6px;
+  border: 1px solid #dee2e6;
+  position: relative;
+  transition: all 0.2s;
+}
+
+.chat-messages.drag-over {
+  border-color: #ffb366;
+  background: rgba(255, 179, 102, 0.05);
+  border-style: dashed;
+}
+
+.chat-message {
+  margin-bottom: 16px;
+  padding: 16px;
+  border-radius: 8px;
+  animation: fadeIn 0.3s ease;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.chat-message.user {
+  background: #e7f3ff;
+  border-left: 4px solid #0b5fff;
+  text-align: right;
+  margin-left: 20%;
+}
+
+.chat-message.assistant {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-left: 4px solid #10b981;
+  margin-right: 20%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.chat-message .message-content {
+  margin: 0;
+  line-height: 1.8;
+  color: #374151;
+  white-space: pre-wrap;
+  font-size: 0.95rem;
+}
+
+.chat-message .message-content h3,
+.chat-message .message-content h4 {
+  margin: 16px 0 8px 0;
+  color: #1f2937;
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+.chat-message .message-content h3:first-child,
+.chat-message .message-content h4:first-child {
+  margin-top: 0;
+}
+
+.chat-message .message-content p {
+  margin: 8px 0;
+  line-height: 1.8;
+}
+
+.chat-message .message-content ul,
+.chat-message .message-content ol {
+  margin: 12px 0;
+  padding-left: 24px;
+  line-height: 1.8;
+}
+
+.chat-message .message-content li {
+  margin: 6px 0;
+  line-height: 1.8;
+}
+
+.chat-message .message-content ol {
+  counter-reset: item;
+  list-style: none;
+  padding-left: 0;
+}
+
+.chat-message .message-content ol {
+  counter-reset: item;
+  list-style: none;
+  padding-left: 0;
+  margin: 12px 0;
+}
+
+.chat-message .message-content ol li {
+  counter-increment: item;
+  position: relative;
+  padding-left: 32px;
+  margin: 12px 0;
+  line-height: 1.8;
+}
+
+.chat-message .message-content ol li::before {
+  content: counter(item) ". ";
+  position: absolute;
+  left: 0;
+  font-weight: 700;
+  color: #0b5fff;
+  font-size: 1rem;
+}
+
+.chat-message .message-content ol li strong {
+  display: block;
+  margin-bottom: 4px;
+  color: #1f2937;
+  font-size: 1rem;
+}
+
+.chat-message .message-content ol li ul {
+  margin: 8px 0 0 0;
+  padding-left: 20px;
+  list-style: none;
+}
+
+.chat-message .message-content ol li ul li {
+  position: relative;
+  padding-left: 20px;
+  margin: 6px 0;
+  font-size: 0.9rem;
+  color: #4b5563;
+  padding-left: 20px;
+}
+
+.chat-message .message-content ol li ul li::before {
+  content: "•";
+  position: absolute;
+  left: 0;
+  color: #6b7280;
+  font-weight: bold;
+}
+
+.chat-message .message-content ul {
+  margin: 12px 0;
+  padding-left: 24px;
+  list-style: none;
+}
+
+.chat-message .message-content ul li {
+  position: relative;
+  padding-left: 20px;
+  margin: 6px 0;
+  line-height: 1.8;
+}
+
+.chat-message .message-content ul li::before {
+  content: "•";
+  position: absolute;
+  left: 0;
+  color: #0b5fff;
+  font-weight: bold;
+}
+
+.chat-message .message-content strong {
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.chat-message .message-content em {
+  font-style: italic;
+  color: #6b7280;
+}
+
+.chat-message .message-timestamp {
+  font-size: 0.75rem;
+  color: #9ca3af;
+  margin-top: 8px;
+  text-align: right;
+}
+
+.chat-loading {
+  padding: 12px;
+  text-align: center;
+  color: #6c757d;
+  font-size: 0.9rem;
+}
+
+.chat-loading::before {
+  content: '';
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #e9ecef;
+  border-top-color: #0b5fff;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 768px) {
+  .income-debt-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .form-actions {
+    flex-direction: column;
+  }
+  
+  .form-actions button {
+    width: 100%;
+  }
+}
+

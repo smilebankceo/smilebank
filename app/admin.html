@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SmileBank 관리자</title>
+  <link rel="stylesheet" href="/app/styles.css" />
+  <link rel="stylesheet" href="/app/admin.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="logo">SMILEBANK 관리자</div>
+    <div class="admin-nav">
+      <button id="goDashboard" class="nav-btn active">대시보드</button>
+      <button id="goUsers" class="nav-btn">사용자현황</button>
+      <button id="goBanks" class="nav-btn">금융기관</button>
+      <button id="goRules" class="nav-btn">대출규칙</button>
+      <button id="goErcRules" class="nav-btn">ERC 룰</button>
+      <button id="goRefinancing" class="nav-btn">대환검토</button>
+      <button id="goDtiDsr" class="nav-btn">DTI/DSR/LTV설정</button>
+      <button id="goRegulation" class="nav-btn">규제관리</button>
+      <button id="goRegions" class="nav-btn">지역관리</button>
+      <button id="goData" class="nav-btn">데이터관리</button>
+      <button id="goRates" class="nav-btn">기준금리</button>
+      <button id="goInterestRates" class="nav-btn">금리규칙</button>
+      <button id="logout" class="nav-btn logout">로그아웃</button>
+    </div>
+  </header>
+
+  <main id="admin-app">
+    <!-- 로그인 섹션 -->
+    <section id="admin-login" class="card">
+      <h2>관리자 로그인</h2>
+      <div class="login-form">
+        <div class="form-group">
+          <label for="adminCode">관리자 코드</label>
+          <input id="adminCode" type="password" placeholder="관리자 코드를 입력하세요" />
+          <small class="form-hint">관리자 코드: smilebank2025</small>
+        </div>
+        <button id="adminLogin" type="button" class="primary">로그인</button>
+      </div>
+      <div id="loginError" class="error hidden"></div>
+    </section>
+
+    <!-- 대시보드 섹션 -->
+    <section id="admin-dashboard" class="card hidden">
+      <h2>관리자 대시보드</h2>
+      
+      <div class="dashboard-stats">
+        <div class="stat-card">
+          <h3>등록된 금융기관</h3>
+          <div class="stat-number" id="bankCount">0</div>
+        </div>
+        <div class="stat-card">
+          <h3>대출 규칙 수</h3>
+          <div class="stat-number" id="ruleCount">0</div>
+        </div>
+        <div class="stat-card">
+          <h3>지역 설정 수</h3>
+          <div class="stat-number" id="regionCount">0</div>
+        </div>
+        <div class="stat-card">
+          <h3>금리 규칙 수</h3>
+          <div class="stat-number" id="rateCount">0</div>
+        </div>
+      </div>
+
+      <div class="dashboard-actions">
+        <h3>빠른 작업</h3>
+        <div class="action-buttons">
+          <button id="quickAddBank" class="secondary">금융기관 추가</button>
+          <button id="quickAddRule" class="secondary">대출규칙 추가</button>
+          <button id="quickUploadData" class="secondary">데이터 업로드</button>
+          <button id="quickBackup" class="secondary">데이터 백업</button>
+        </div>
+      </div>
+
+      <div class="system-info">
+        <h3>시스템 정보</h3>
+        <div class="info-grid">
+          <div class="info-item">
+            <label>서버 상태:</label>
+            <span class="status-online">온라인</span>
+          </div>
+          <div class="info-item">
+            <label>데이터베이스:</label>
+            <span class="status-online">연결됨</span>
+          </div>
+          <div class="info-item">
+            <label>마지막 백업:</label>
+            <span id="lastBackup">-</span>
+          </div>
+          <div class="info-item">
+            <label>시스템 버전:</label>
+            <span>v1.0.0</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 사용자 현황 섹션 -->
+    <section id="admin-users" class="card hidden">
+      <h2>사용자 현황</h2>
+      <div class="users-stats">
+        <div class="stat-card">
+          <h3>총 사용자</h3>
+          <div class="stat-number" id="totalUsers">0</div>
+        </div>
+        <div class="stat-card">
+          <h3>활성 사용자</h3>
+          <div class="stat-number" id="activeUsers">0</div>
+        </div>
+        <div class="stat-card">
+          <h3>신규 사용자 (7일)</h3>
+          <div class="stat-number" id="newUsers">0</div>
+        </div>
+      </div>
+
+      <div class="users-list">
+        <h3>사용자 목록</h3>
+        <div class="table-container">
+          <table class="users-table">
+            <thead>
+              <tr>
+                <th>사용자 ID</th>
+                <th>이름</th>
+                <th>연락처</th>
+                <th>가입일</th>
+                <th>마지막 로그인</th>
+                <th>상태</th>
+                <th>작업</th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody">
+              <!-- 사용자 데이터가 여기에 동적으로 생성됩니다 -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 금융기관 관리 섹션 -->
+    <section id="admin-banks" class="card hidden">
+      <h2>금융기관 관리</h2>
+      
+      <div class="banks-header">
+        <button id="addBank" class="primary">새 금융기관 추가</button>
+        <div class="search-box">
+          <input id="bankSearch" type="text" placeholder="금융기관명 검색..." />
+        </div>
+      </div>
+
+      <div class="banks-list" id="banksList">
+        <!-- 금융기관 목록이 여기에 동적으로 생성됩니다 -->
+      </div>
+    </section>
+
+    <!-- 대출 규칙 관리 섹션 -->
+    <section id="admin-rules" class="card hidden">
+      <h2>대출 규칙 관리</h2>
+      
+      <div class="rules-header">
+        <button id="addRule" class="primary">새 규칙 추가</button>
+        <div class="filter-box">
+          <select id="ruleFilter">
+            <option value="all">전체 규칙</option>
+            <option value="mortgage">주택담보대출</option>
+            <option value="jeonse">전세대출</option>
+            <option value="credit">신용대출</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="rules-list" id="rulesList">
+        <!-- 대출 규칙 목록이 여기에 동적으로 생성됩니다 -->
+              </div>
+    </section>
+
+    <!-- ERC 룰 템플릿 관리 섹션 -->
+    <section id="admin-erc-rules" class="card hidden">
+      <h2>ERC 룰 템플릿 관리</h2>
+
+      <div class="erc-header">
+        <button id="addErcRule" class="primary">새 ERC 룰 추가</button>
+        <div class="filter-box">
+          <select id="ercRuleFilter">
+            <option value="all">전체</option>
+            <option value="active">활성</option>
+            <option value="inactive">비활성</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="erc-rule-table">
+        <table>
+          <thead>
+            <tr>
+              <th>룰명</th>
+              <th>금융사</th>
+              <th>상품구분</th>
+              <th>baseRate</th>
+              <th>applyMonths</th>
+              <th>정책 요약</th>
+              <th>상태</th>
+              <th>작업</th>
+            </tr>
+          </thead>
+          <tbody id="ercRuleTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="erc-editor">
+        <h3>룰 편집</h3>
+        <div class="grid2">
+          <label>룰명(필수)<input id="ercRuleName" /></label>
+          <label>금융사(필수)<input id="ercRuleLender" /></label>
+          <label>상품구분<input id="ercRuleProductType" placeholder="MORTGAGE" /></label>
+          <label>적용기간(개월)<input id="ercRuleApplyMonths" type="number" min="1" step="1" value="36" /></label>
+          <label>baseRate(%)<input id="ercRuleBaseRate" type="number" min="0" step="0.01" /></label>
+          <label>ruleType
+            <select id="ercRuleType" disabled>
+              <option value="PRO_RATA_TIME">PRO_RATA_TIME</option>
+            </select>
+          </label>
+        </div>
+        <label>메모<textarea id="ercRuleMemo" rows="2"></textarea></label>
+
+        <div class="erc-policy-section">
+          <div class="section-header">
+            <h4>정책(policies)</h4>
+            <button id="addErcPolicy" class="secondary">+ 정책 추가</button>
+          </div>
+          <div id="ercPolicyList" class="erc-policy-list"></div>
+          <div class="muted small">드래그로 순서 변경 가능</div>
+        </div>
+
+        <div class="erc-actions">
+          <button id="saveErcRule" class="primary">저장</button>
+          <button id="resetErcRule" class="secondary">초기화</button>
+        </div>
+
+        <div class="erc-preview">
+          <h4>검증/프리뷰</h4>
+          <div class="grid2">
+            <label>startDate<input id="previewStartDate" type="date" /></label>
+            <label>payoffDate<input id="previewPayoffDate" type="date" /></label>
+            <label>originationAmount<input id="previewOriginationAmount" type="number" min="0" step="1" /></label>
+            <label>currentBalance<input id="previewCurrentBalance" type="number" min="0" step="1" /></label>
+            <label>payoffAmount<input id="previewPayoffAmount" type="number" min="0" step="1" /></label>
+            <label>누적면제 사용액<input id="previewCumUsedAmount" type="number" min="0" step="1" /></label>
+          </div>
+          <div class="row">
+            <button id="runErcPreview" class="secondary">프리뷰 계산</button>
+            <span id="ercPreviewStatus" class="muted"></span>
+          </div>
+          <div id="ercPreviewResult" class="preview-container"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DTI/DSR/LTV 설정 섹션 -->
+    <section id="admin-dti-dsr" class="card hidden">
+      <h2>DTI/DSR/LTV 설정</h2>
+      
+      <div class="dti-dsr-settings">
+        <div class="setting-group">
+          <h3>DTI (총부채상환비율) 설정</h3>
+          <div class="setting-item">
+            <label>최대 DTI 비율:</label>
+            <input id="maxDti" type="number" step="0.1" min="0" max="100" />
+            <span>%</span>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <h3>DSR (총부채원리금상환비율) 설정</h3>
+          <div class="setting-item">
+            <label>최대 DSR 비율:</label>
+            <input id="maxDsr" type="number" step="0.1" min="0" max="100" />
+            <span>%</span>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <h3>LTV (주택담보인정비율) 설정</h3>
+          <div class="setting-item">
+            <label>최대 LTV 비율:</label>
+            <input id="maxLtv" type="number" step="0.1" min="0" max="100" />
+            <span>%</span>
+          </div>
+        </div>
+
+        <div class="setting-actions">
+          <button id="saveDtiDsrSettings" class="primary">설정 저장</button>
+          <button id="resetDtiDsrSettings" class="secondary">기본값으로 복원</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 지역 관리 섹션 -->
+    <section id="admin-regions" class="card hidden">
+      <h2>지역 규제 관리</h2>
+      
+      <div class="region-tabs">
+        <button class="tab-btn active" data-tab="templates">템플릿 관리</button>
+        <button class="tab-btn" data-tab="regions">지역 설정</button>
+        <button class="tab-btn" data-tab="exceptions">예외 지역</button>
+      </div>
+
+      <div class="tab-content">
+        <!-- 템플릿 관리 탭 -->
+        <div id="templates-tab" class="tab-panel active">
+          <h3>지역 템플릿 관리</h3>
+          <div class="template-grid">
+            <div class="template-card">
+              <h4>수도권</h4>
+              <p>서울, 경기, 인천</p>
+              <div class="template-settings">
+                <label>
+                  <input type="checkbox" id="template-metropolitan-regulated" checked />
+                  규제지역
+                </label>
+                <label>
+                  <input type="checkbox" id="template-metropolitan-land-permit" checked />
+                  토지거래허가구역
+                </label>
+                
+              </div>
+            </div>
+
+            <div class="template-card">
+              <h4>광역시</h4>
+              <p>부산, 대구, 대전, 광주, 울산, 세종</p>
+              <div class="template-settings">
+                <label>
+                  <input type="checkbox" id="template-metropolitan-city-regulated" checked />
+                  규제지역
+                </label>
+                <label>
+                  <input type="checkbox" id="template-metropolitan-city-land-permit" />
+                  토지거래허가구역
+                </label>
+                
+              </div>
+            </div>
+
+            <div class="template-card">
+              <h4>일반시/군</h4>
+              <p>기타 시/군</p>
+              <div class="template-settings">
+                <label>
+                  <input type="checkbox" id="template-general-regulated" />
+                  규제지역
+                </label>
+                <label>
+                  <input type="checkbox" id="template-general-land-permit" />
+                  토지거래허가구역
+                </label>
+                
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 지역 설정 탭 -->
+        <div id="regions-tab" class="tab-panel">
+          <h3>지역별 설정</h3>
+          <div class="region-search">
+            <input type="text" id="regionSearch" placeholder="지역 검색..." />
+          </div>
+          
+          <div class="region-groups">
+            <div class="region-group">
+              <h4>수도권</h4>
+              <div class="region-items">
+                <div class="region-item">
+                  <span class="region-name">서울특별시</span>
+                  <div class="region-controls">
+                    <label><input type="checkbox" data-region="seoul" data-type="regulated" checked /> 규제지역</label>
+                    <label><input type="checkbox" data-region="seoul" data-type="land_permit" checked /> 토지거래허가구역</label>
+                    <button class="edit-districts-btn" data-region="seoul">구/군/동 설정</button>
+                  </div>
+                </div>
+                <div class="region-item">
+                  <span class="region-name">경기도</span>
+                  <div class="region-controls">
+                    <label><input type="checkbox" data-region="gyeonggi" data-type="regulated" checked /> 규제지역</label>
+                    <label><input type="checkbox" data-region="gyeonggi" data-type="land_permit" /> 토지거래허가구역</label>
+                    <button class="edit-districts-btn" data-region="gyeonggi">시/군/구 설정</button>
+                  </div>
+                </div>
+                <div class="region-item">
+                  <span class="region-name">인천광역시</span>
+                  <div class="region-controls">
+                    <label><input type="checkbox" data-region="incheon" data-type="regulated" checked /> 규제지역</label>
+                    <label><input type="checkbox" data-region="incheon" data-type="land_permit" /> 토지거래허가구역</label>
+                    <button class="edit-districts-btn" data-region="incheon">구/군/동 설정</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="region-group">
+              <h4>광역시</h4>
+              <div class="region-items">
+                <div class="region-item">
+                  <span class="region-name">부산광역시</span>
+                  <div class="region-controls">
+                    <label><input type="checkbox" data-region="busan" data-type="regulated" checked /> 규제지역</label>
+                    <label><input type="checkbox" data-region="busan" data-type="land_permit" /> 토지거래허가구역</label>
+                    <button class="edit-districts-btn" data-region="busan">구/군/동 설정</button>
+                  </div>
+                </div>
+                <div class="region-item">
+                  <span class="region-name">대구광역시</span>
+                  <div class="region-controls">
+                    <label><input type="checkbox" data-region="daegu" data-type="regulated" checked /> 규제지역</label>
+                    <label><input type="checkbox" data-region="daegu" data-type="land_permit" /> 토지거래허가구역</label>
+                    <button class="edit-districts-btn" data-region="daegu">구/군/동 설정</button>
+                  </div>
+                </div>
+                <div class="region-item">
+                  <span class="region-name">대전광역시</span>
+                  <div class="region-controls">
+                    <label><input type="checkbox" data-region="daejeon" data-type="regulated" checked /> 규제지역</label>
+                    <label><input type="checkbox" data-region="daejeon" data-type="land_permit" /> 토지거래허가구역</label>
+                    <button class="edit-districts-btn" data-region="daejeon">구/군/동 설정</button>
+                  </div>
+                </div>
+                <div class="region-item">
+                  <span class="region-name">광주광역시</span>
+                  <div class="region-controls">
+                    <label><input type="checkbox" data-region="gwangju" data-type="regulated" checked /> 규제지역</label>
+                    <label><input type="checkbox" data-region="gwangju" data-type="land_permit" /> 토지거래허가구역</label>
+                    <button class="edit-districts-btn" data-region="gwangju">구/군/동 설정</button>
+                  </div>
+                </div>
+                <div class="region-item">
+                  <span class="region-name">울산광역시</span>
+                  <div class="region-controls">
+                    <label><input type="checkbox" data-region="ulsan" data-type="regulated" checked /> 규제지역</label>
+                    <label><input type="checkbox" data-region="ulsan" data-type="land_permit" /> 토지거래허가구역</label>
+                    <button class="edit-districts-btn" data-region="ulsan">구/군/동 설정</button>
+                  </div>
+                </div>
+                <div class="region-item">
+                  <span class="region-name">세종특별자치시</span>
+                  <div class="region-controls">
+                    <label><input type="checkbox" data-region="sejong" data-type="regulated" checked /> 규제지역</label>
+                    <label><input type="checkbox" data-region="sejong" data-type="land_permit" /> 토지거래허가구역</label>
+                    <button class="edit-districts-btn" data-region="sejong">시/군/동 설정</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="region-group">
+              <h4>기타 지역</h4>
+              <div class="region-items">
+                <div class="region-item">
+                  <span class="region-name">강원특별자치도</span>
+                  <div class="region-controls">
+                    <label><input type="checkbox" data-region="gangwon" data-type="regulated" /> 규제지역</label>
+                    <label><input type="checkbox" data-region="gangwon" data-type="land_permit" /> 토지거래허가구역</label>
+                    <button class="edit-districts-btn" data-region="gangwon">시/군/구 설정</button>
+                  </div>
+                </div>
+                <div class="region-item">
+                  <span class="region-name">충청북도</span>
+                  <div class="region-controls">
+                    <label><input type="checkbox" data-region="chungbuk" data-type="regulated" /> 규제지역</label>
+                    <label><input type="checkbox" data-region="chungbuk" data-type="land_permit" /> 토지거래허가구역</label>
+                    <button class="edit-districts-btn" data-region="chungbuk">시/군/구 설정</button>
+                  </div>
+                </div>
+                <div class="region-item">
+                  <span class="region-name">충청남도</span>
+                  <div class="region-controls">
+                    <label><input type="checkbox" data-region="chungnam" data-type="regulated" /> 규제지역</label>
+                    <label><input type="checkbox" data-region="chungnam" data-type="land_permit" /> 토지거래허가구역</label>
+                    <button class="edit-districts-btn" data-region="chungnam">시/군/구 설정</button>
+                  </div>
+                </div>
+                <div class="region-item">
+                  <span class="region-name">전북특별자치도</span>
+                  <div class="region-controls">
+                    <label><input type="checkbox" data-region="jeonbuk" data-type="regulated" /> 규제지역</label>
+                    <label><input type="checkbox" data-region="jeonbuk" data-type="land_permit" /> 토지거래허가구역</label>
+                    <button class="edit-districts-btn" data-region="jeonbuk">시/군/구 설정</button>
+                  </div>
+                </div>
+                <div class="region-item">
+                  <span class="region-name">전라남도</span>
+                  <div class="region-controls">
+                    <label><input type="checkbox" data-region="jeonnam" data-type="regulated" /> 규제지역</label>
+                    <label><input type="checkbox" data-region="jeonnam" data-type="land_permit" /> 토지거래허가구역</label>
+                    <button class="edit-districts-btn" data-region="jeonnam">시/군/구 설정</button>
+                  </div>
+                </div>
+                <div class="region-item">
+                  <span class="region-name">경상북도</span>
+                  <div class="region-controls">
+                    <label><input type="checkbox" data-region="gyeongbuk" data-type="regulated" /> 규제지역</label>
+                    <label><input type="checkbox" data-region="gyeongbuk" data-type="land_permit" /> 토지거래허가구역</label>
+                    <button class="edit-districts-btn" data-region="gyeongbuk">시/군/구 설정</button>
+                  </div>
+                </div>
+                <div class="region-item">
+                  <span class="region-name">경상남도</span>
+                  <div class="region-controls">
+                    <label><input type="checkbox" data-region="gyeongnam" data-type="regulated" /> 규제지역</label>
+                    <label><input type="checkbox" data-region="gyeongnam" data-type="land_permit" /> 토지거래허가구역</label>
+                    <button class="edit-districts-btn" data-region="gyeongnam">시/군/구 설정</button>
+                  </div>
+                </div>
+                <div class="region-item">
+                  <span class="region-name">제주특별자치도</span>
+                  <div class="region-controls">
+                    <label><input type="checkbox" data-region="jeju" data-type="regulated" /> 규제지역</label>
+                    <label><input type="checkbox" data-region="jeju" data-type="land_permit" /> 토지거래허가구역</label>
+                    <button class="edit-districts-btn" data-region="jeju">시/군/구 설정</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 예외 지역 탭 -->
+        <div id="exceptions-tab" class="tab-panel">
+          <h3>예외 지역 설정</h3>
+          <p class="muted">템플릿과 다른 설정이 필요한 지역들을 관리합니다.</p>
+          
+          <div class="exceptions-list" id="exceptionsList">
+            <!-- 예외 지역들이 여기에 동적으로 추가됩니다 -->
+          </div>
+          
+          <div class="add-exception">
+            <button id="addException" class="primary">예외 지역 추가</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="region-actions">
+        <button id="saveRegions" class="primary">지역 설정 저장</button>
+        <button id="resetRegions" class="secondary">초기화</button>
+        <button id="importRegions" class="secondary">정부 데이터 가져오기</button>
+        <button id="previewRegions" class="secondary">미리보기</button>
+      </div>
+    </section>
+
+    <!-- 규제관리 섹션 (가격상한 등) -->
+    <section id="admin-regulation" class="card hidden">
+      <h2>규제관리</h2>
+      <div id="regulation-app"></div>
+    </section>
+
+    <!-- DTI 지역별 설정 모달 -->
+    <div id="dtiModal" class="modal hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>DTI 지역별 설정 (시·군·구)</h3>
+          <button id="closeDtiModal" class="icon-btn">✕</button>
+        </div>
+        <div class="modal-body">
+          <div id="dtiModalList" class="region-dti-list"></div>
+        </div>
+        <div class="modal-footer">
+          <button id="cancelDtiModal" class="secondary">취소</button>
+          <button id="saveDtiModal" class="primary">저장</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LTV 지역별 설정 모달 -->
+    <div id="ltvModal" class="modal hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>LTV 지역별 설정 (시·군·구)</h3>
+          <button id="closeLtvModal" class="icon-btn">✕</button>
+        </div>
+        <div class="modal-body">
+          <div id="ltvModalList" class="region-ltv-list"></div>
+        </div>
+        <div class="modal-footer">
+          <button id="cancelLtvModal" class="secondary">취소</button>
+          <button id="saveLtvModal" class="primary">저장</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DTI 구 설정 모달 (2단계) -->
+    <div id="dtiDistrictModal" class="modal hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 id="dtiDistrictModalTitle">서울특별시 구 설정</h3>
+          <button id="closeDtiDistrictModal" class="icon-btn">✕</button>
+        </div>
+        <div class="modal-body">
+          <div id="dtiDistrictModalList" class="region-dti-list"></div>
+        </div>
+        <div class="modal-footer">
+          <button id="cancelDtiDistrictModal" class="secondary">취소</button>
+          <button id="saveDtiDistrictModal" class="primary">저장</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LTV 구 설정 모달 (2단계) -->
+    <div id="ltvDistrictModal" class="modal hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 id="ltvDistrictModalTitle">서울특별시 구 설정</h3>
+          <button id="closeLtvDistrictModal" class="icon-btn">✕</button>
+        </div>
+        <div class="modal-body">
+          <div id="ltvDistrictModalList" class="region-ltv-list"></div>
+        </div>
+        <div class="modal-footer">
+          <button id="cancelLtvDistrictModal" class="secondary">취소</button>
+          <button id="saveLtvDistrictModal" class="primary">저장</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 데이터 관리 섹션 -->
+    <section id="admin-data" class="card hidden">
+      <h2>데이터 관리</h2>
+      
+      <div class="data-management">
+        <div class="data-section">
+          <h3>KB 시세 데이터</h3>
+          <div class="data-actions">
+            <input id="kbCsvFile" type="file" accept=".csv" />
+            <button id="uploadKbData" class="primary">KB 데이터 업로드</button>
+            <button id="downloadKbData" class="secondary">KB 데이터 다운로드</button>
+          </div>
+          <div id="kbDataStatus" class="data-status"></div>
+        </div>
+        
+        <div class="data-section">
+          <h3>단위 데이터</h3>
+          <div class="data-actions">
+            <input id="unitCsvFile" type="file" accept=".csv" />
+            <button id="uploadUnitData" class="primary">단위 데이터 업로드</button>
+            <button id="downloadUnitData" class="secondary">단위 데이터 다운로드</button>
+          </div>
+          <div id="unitDataStatus" class="data-status"></div>
+        </div>
+
+        <div class="data-section">
+          <h3>시스템 백업</h3>
+          <div class="data-actions">
+            <button id="createBackup" class="primary">백업 생성</button>
+            <button id="restoreBackup" class="secondary">백업 복원</button>
+            <input id="backupFile" type="file" accept=".json" />
+          </div>
+          <div id="backupStatus" class="data-status"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 금리 규칙 관리 섹션 -->
+    <section id="admin-interest-rates" class="card hidden">
+      <h2>금리규칙</h2>
+      
+      <div class="rates-content">
+        <div class="rate-category-group">
+          <h3>은행권</h3>
+          <div class="rate-institutions-list" id="rateBanksList">
+            <!-- 금융기관 리스트가 동적으로 생성됩니다 -->
+          </div>
+          <button class="secondary" id="addBankRate">+ 추가</button>
+        </div>
+
+        <div class="rate-category-group">
+          <h3>보험사</h3>
+          <div class="rate-institutions-list" id="rateInsuranceList">
+            <!-- 보험사 리스트가 동적으로 생성됩니다 -->
+          </div>
+          <button class="secondary" id="addInsuranceRate">+ 추가</button>
+        </div>
+
+        <div class="rate-category-group">
+          <h3>상호금융사</h3>
+          <div class="rate-institutions-list" id="rateMutualList">
+            <!-- 상호금융사 리스트가 동적으로 생성됩니다 -->
+          </div>
+          <button class="secondary" id="addMutualRate">+ 추가</button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="saveRates" class="primary">저장</button>
+        <button id="reloadRates" class="secondary">다시 불러오기</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- 구/군 설정 모달 -->
+  <div id="districtModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="districtModalTitle">구/군/동 설정</h3>
+        <button id="closeDistrictModal" class="close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="district-settings">
+          <div class="district-header">
+            <h4 id="districtRegionName">서울특별시</h4>
+            <div class="district-template">
+              <label>
+                <input type="checkbox" id="districtTemplateRegulated" />
+                전체 규제지역 적용
+              </label>
+              <label>
+                <input type="checkbox" id="districtTemplateLandPermit" />
+                전체 토지거래허가구역 적용
+              </label>
+            </div>
+          </div>
+          
+          <div class="district-list" id="districtList">
+            <!-- 구/군 목록이 여기에 동적으로 생성됩니다 -->
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="saveDistricts" class="primary">저장</button>
+        <button id="cancelDistricts" class="secondary">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app/admin.js"></script>
+</body>
+</html>

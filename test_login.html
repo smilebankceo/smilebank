@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login Test</title>
+</head>
+<body>
+    <h1>로그인 테스트</h1>
+    <input type="text" id="code" placeholder="관리자 코드" value="smilebank2025">
+    <button onclick="testLogin()">로그인 테스트</button>
+    <div id="result"></div>
+
+    <script>
+        async function testLogin() {
+            const code = document.getElementById('code').value;
+            const resultDiv = document.getElementById('result');
+            
+            try {
+                console.log('Testing login with code:', code);
+                
+                const response = await fetch('/api/admin/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ code })
+                });
+                
+                console.log('Response status:', response.status);
+                const data = await response.json();
+                console.log('Response data:', data);
+                
+                resultDiv.innerHTML = `
+                    <h3>결과:</h3>
+                    <p>상태: ${response.status}</p>
+                    <p>성공: ${data.success}</p>
+                    <p>메시지: ${data.message || data.error}</p>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                `;
+                
+            } catch (error) {
+                console.error('Error:', error);
+                resultDiv.innerHTML = `<p style="color: red;">오류: ${error.message}</p>`;
+            }
+        }
+    </script>
+</body>
+</html>

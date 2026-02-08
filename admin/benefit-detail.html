@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>우대 조건 상세</title>
+  <link rel="stylesheet" href="/admin/admin.css" />
+  <style>
+    body { padding: 1.5rem; font-family: inherit; max-width: 480px; margin: 0 auto; }
+    .detail-header { margin-bottom: 1.25rem; }
+    .detail-header h1 { font-size: 1.25rem; margin: 0 0 0.25rem 0; color: #111; }
+    .detail-header .benefit-label { font-size: 0.95rem; color: #495057; margin-top: 0.5rem; }
+    .detail-section { margin-bottom: 1rem; }
+    .detail-section h3 { font-size: 0.9rem; margin: 0 0 0.5rem 0; color: #495057; font-weight: 600; }
+    .detail-box { border: 1px solid #dee2e6; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; background: #f8f9fa; }
+    .detail-box .box-title { display: inline-block; padding: 6px 12px; background: #2563eb; color: #fff; border-radius: 6px; font-size: 13px; font-weight: 500; margin-bottom: 0.75rem; }
+    .detail-box .rate-row { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .detail-box .rate-row label { font-size: 13px; color: #495057; }
+    .detail-box .rate-row input { width: 80px; padding: 6px 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; }
+    .detail-box .rate-row .unit { color: #6c757d; font-weight: 500; font-size: 13px; }
+    .detail-actions { margin-top: 1.5rem; }
+    .detail-actions .btn-save { padding: 8px 20px; background: #2563eb; color: #fff; border: none; border-radius: 6px; font-size: 14px; font-weight: 500; cursor: pointer; }
+    .detail-actions .btn-save:hover { background: #1d4ed8; }
+    .detail-actions .status { margin-top: 0.5rem; font-size: 13px; color: #155724; }
+  </style>
+</head>
+<body>
+  <div class="detail-header">
+    <h1 id="bankName">-</h1>
+    <p class="benefit-label">우대항목: <span id="benefitTitle">-</span></p>
+  </div>
+
+  <div class="detail-section">
+    <div class="detail-box" data-type="jeonse">
+      <span class="box-title">전세</span>
+      <div class="rate-row">
+        <label>우대금리</label>
+        <input id="rateJeonse" type="number" step="0.01" min="0" max="10" value="0.1" />
+        <span class="unit">%</span>
+      </div>
+    </div>
+    <div class="detail-box" data-type="mortgage">
+      <span class="box-title">담보</span>
+      <div class="rate-row">
+        <label>우대금리</label>
+        <input id="rateMortgage" type="number" step="0.01" min="0" max="10" value="0.1" />
+        <span class="unit">%</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="detail-actions">
+    <button type="button" class="btn-save" id="btnSave">저장</button>
+    <p class="status" id="saveStatus"></p>
+  </div>
+
+  <script>
+    (function() {
+      const params = new URLSearchParams(window.location.search);
+      const bank = params.get('bank') || '';
+      const benefit = params.get('benefit') || '';
+      const titleFromUrl = params.get('title') || '';
+
+      const benefitTitles = {
+        salary50w: '급여 (50만원이상/월)',
+        autoTransfer3: '자동이체 (3건/월)',
+        savings10w: '적금 (10만원이상/월)'
+      };
+
+      document.getElementById('bankName').textContent = bank || '-';
+      document.getElementById('benefitTitle').textContent = titleFromUrl || benefitTitles[benefit] || benefit || '-';
+
+      const prefix = 'benefit_rate_' + benefit + '_' + encodeURIComponent(bank) + '_';
+      const rateJeonse = document.getElementById('rateJeonse');
+      const rateMortgage = document.getElementById('rateMortgage');
+
+      const savedJeonse = localStorage.getItem(prefix + 'jeonse');
+      const savedMortgage = localStorage.getItem(prefix + 'mortgage');
+      if (savedJeonse !== null) rateJeonse.value = savedJeonse;
+      if (savedMortgage !== null) rateMortgage.value = savedMortgage;
+
+      document.getElementById('btnSave').addEventListener('click', function() {
+        const jeonse = rateJeonse.value;
+        const mortgage = rateMortgage.value;
+        if (Number.isNaN(parseFloat(jeonse)) || parseFloat(jeonse) < 0 || parseFloat(jeonse) > 10) {
+          document.getElementById('saveStatus').textContent = '전세 우대금리를 0~10 사이로 입력해주세요.';
+          return;
+        }
+        if (Number.isNaN(parseFloat(mortgage)) || parseFloat(mortgage) < 0 || parseFloat(mortgage) > 10) {
+          document.getElementById('saveStatus').textContent = '담보 우대금리를 0~10 사이로 입력해주세요.';
+          return;
+        }
+        localStorage.setItem(prefix + 'jeonse', jeonse);
+        localStorage.setItem(prefix + 'mortgage', mortgage);
+        if (window.opener) {
+          window.opener.postMessage({ type: 'mortgageBenefitRatesUpdated', benefit: benefit, bank: bank }, '*');
+        }
+        const status = document.getElementById('saveStatus');
+        status.textContent = '저장되었습니다.';
+        status.className = 'status';
+        setTimeout(function() { status.textContent = ''; }, 2000);
+      });
+    })();
+  </script>
+</body>
+</html>
